@@ -16,8 +16,13 @@ arena.ai. It has no server component of any kind.
      XMLHttpRequest.prototype.open/send in order to copy the responses the page already receives, and
      it parses the RSC payload already embedded in the page's own HTML. It does not alter requests,
      does not inject UI, and never initiates a request.
+   - vote-observer.js (world: "ISOLATED"): listens for clicks on the site's own vote buttons
+     (button[data-perf-target="vote"]) to tell apart a vote being cast right now from old votes that
+     are re-rendered when a past conversation is opened. It does not prevent, modify or synthesise
+     any event: the click proceeds normally and is only observed.
    - content.js (world: "ISOLATED"): forwards what the sniffer found to the extension and renders one
-     optional floating card inside a closed shadow root (can be disabled in the options page).
+     optional floating card inside a closed shadow root (draggable, closable, can be disabled in the
+     options page).
    - panel.html / popup.html / options.html: local extension pages. The "import HTML" feature reads a
      file the user explicitly selects; nothing is uploaded.
 
@@ -30,12 +35,16 @@ arena.ai. It has no server component of any kind.
    extension panel -> "Spy mode" tab -> "Choose conversation HTML" and select that file: the parser
    should report votes and list them as candidates to confirm. The ranking then works with any data.
 
-5) NO OBFUSCATION / NO BUILD STEP
+5) NO DATA LEAVES THE BROWSER
+   Votes, notes and settings are written to browser.storage.local only. The floating card keeps its
+   position in the same local storage. There is no sync, no remote storage and no account.
+
+6) NO OBFUSCATION / NO BUILD STEP
    All code is plain, readable JavaScript. The submitted package is produced by zipping the source
    files: there is no bundler, minifier, transpiler or generated code. The full source is the add-on
    itself, so no separate source archive is required.
 
-6) PERMISSIONS SUMMARY
+7) PERMISSIONS SUMMARY
    storage   - keep the user's own votes locally
    activeTab - act on the tab the user is on when they press a button in the popup
    scripting - inject the two scripts above into arena.ai tabs

@@ -16,6 +16,11 @@ const { JSDOM } = jsdom;
 const fixtureConv = JSON.parse(fs.readFileSync(new URL('./fixtures-conv.json', import.meta.url)));
 const htmlFixture = fs.readFileSync(new URL('./fixtures-arena.html', import.meta.url), 'utf8');
 
+// Barra de votación recortada de una página real de Arena (test/fixtures-votebar.html)
+const REAL_VOTEBAR = fs.readFileSync(new URL('./fixtures-votebar.html', import.meta.url), 'utf8')
+  .replace(/^.*<body>/, '')
+  .replace(/<\/body>.*$/s, '');
+
 const VOTE_BUTTONS = `
 <div id="responses">
   <div data-participant-position="a" class="model-card">grok-4.7-xhigh</div>
@@ -26,7 +31,9 @@ const VOTE_BUTTONS = `
   <button type="button" data-perf-target="vote"><span>Ambos son buenos</span></button>
   <button type="button" data-perf-target="vote"><span>Ambos son malos</span></button>
   <button type="button" data-perf-target="vote"><span>B es mejor</span></button>
-</div>`;
+</div>
+<h3 class="real-marker">Barra real de Arena</h3>
+${REAL_VOTEBAR}`;
 
 const dom = new JSDOM(`<!DOCTYPE html><html><body>${VOTE_BUTTONS}</body></html>`, {
   url: 'https://arena.ai/c/01a1b310-a6d0-7a22-a59c-c362ee5fa37e',
@@ -90,7 +97,11 @@ const fails = [];
 if (saved.length !== 0) fails.push(`al abrir el historial se guardaron ${saved.length} votos (debería ser 0)`);
 
 // --- 2. pulsar «B es mejor» sí guarda ---
-const buttons = [...w.document.querySelectorAll('[data-perf-target="vote"]')];
+// Usamos la barra REAL de Arena (la del fixture), no la sintética
+const realBar = w.document.querySelector('.real-marker').nextElementSibling;
+const buttons = [...realBar.querySelectorAll('[data-perf-target="vote"]')];
+console.log('botones reales detectados:', buttons.length,
+  buttons.map((b) => (b.textContent || '').trim().replace(/\s+/g, ' ')).filter(Boolean));
 const bButton = buttons.find((b) => /B es mejor/.test(b.textContent));
 bButton.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
 await wait(120);

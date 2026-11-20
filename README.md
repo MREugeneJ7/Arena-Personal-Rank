@@ -14,6 +14,8 @@
 | **Anotar por qué y para qué** | Cada voto admite *tipo de tarea* (código, copy, diseño, investigación…) y *motivo* (mejor resultado, mejor diseño, menos correcciones, más rápido, gusto personal…), más una nota libre. Es la sugerencia de la comunidad: así distingues *por qué* te convence cada modelo y evitas quedarte solo con el recuerdo más llamativo. |
 | **Leaderboard propio** | Elo personal + win rate + head-to-head + evolución temporal + desgloses por tarea y por motivo. |
 | **Ranking por tarea** | Filtra todo el ranking por tipo de tarea: tu mejor modelo *para código* puede no ser tu mejor modelo *para copy*. |
+| **Solo votos nuevos** | El modo automático se dispara cuando pulsas un botón de voto («A es mejor», «B es mejor», empate). Abrir una conversación antigua **no** registra nada: su historial solo aparece como candidato en el modo espía. |
+| **Tarjeta movible** | La tarjeta flotante se arrastra desde su cabecera y recuerda la posición. La ✕ la cierra de verdad; se reactiva desde el popup. |
 | **Modo espía** | Recupera decisiones antiguas por **dos vías**: (a) escaneando tus pestañas abiertas de Arena —red, payload incrustado y DOM—; (b) **importando un HTML guardado** con `Ctrl+S`, sin necesidad de red ni de tener Arena abierto. |
 | **Todo editable** | Puedes corregir el ganador, el rival, la tarea, el motivo y la nota de cualquier voto. Cada cambio recalcula el ranking. |
 | **Exportable** | JSON (respaldo completo), CSV (Excel) y Markdown (para pegar tu ranking donde quieras). |
@@ -104,7 +106,29 @@ De ahí el parser obtiene, por cada voto:
 Y todo eso viene **incrustado en el HTML** como chunks de React Server Components
 (`self.__next_f.push([1,"…"])`), por eso también se puede parsear un HTML guardado.
 
-## 5. Modo espía: tres vías (y sus límites)
+## 5. Modo automático: solo votos nuevos
+
+Abrir una conversación antigua vuelca en la página el historial completo, incluidos votos viejos. Si eso
+se capturara como «voto nuevo», el registro automático sería ruido.
+
+Por eso el modo automático funciona así:
+
+1. `vote-observer.js` escucha el clic en los botones reales de votación
+   (`button[data-perf-target="vote"]`, con etiquetas «A es mejor», «B es mejor», «Ambos son buenos»,
+   «Ambos son malos»).
+2. Al detectarlo, abre una **ventana de 15 segundos** y avisa al sniffer (`apr-live-intent`).
+3. Solo lo que llega dentro de esa ventana se guarda y se notifica como voto recién emitido.
+4. Lo que aparece fuera de la ventana (historial al cargar, votos viejos de la conversación) va al
+   **modo espía** como candidato, nunca al registro automático.
+
+Para saber *qué* modelo ganó, el observador resuelve el lado A/B por tres vías, en este orden: los
+atributos del DOM (`data-participant-position`), la URL de la conversación (consultando el último turno al
+parser) y, si hace falta, el propio feedback que llega después (que incluye `modelAId`/`modelBId`).
+
+Si prefieres el comportamiento antiguo (guardar todo lo que se detecte), desactiva
+**«Solo capturar votos emitidos en el momento»** en Ajustes.
+
+## 6. Modo espía: tres vías (y sus límites)
 
 Sé honesto con las expectativas, que es lo que haría un buen ranking:
 
@@ -137,7 +161,7 @@ No necesita red, ni sesión, ni que Arena esté abierto: el parser trabaja sobre
 
 ---
 
-## 6. Cómo se calcula tu ranking
+## 7. Cómo se calcula tu ranking
 
 **Duelos 1-vs-1 a partir de tus votaciones.** Cada votación se descompone en duelos:
 
@@ -156,7 +180,7 @@ el Elo total del sistema se conserva: el ranking no se "desmadra" cuando acumula
 
 ---
 
-## 7. Modelo de datos (un voto)
+## 8. Modelo de datos (un voto)
 
 ```json
 {
@@ -182,7 +206,7 @@ afectados y unifica el nombre.
 
 ---
 
-## 8. Privacidad y permisos
+## 9. Privacidad y permisos
 
 | Permiso | Para qué |
 |---|---|
@@ -197,7 +221,7 @@ afectados y unifica el nombre.
 
 ---
 
-## 9. Estructura
+## 10. Estructura
 
 ```
 arena-personal-rank/
@@ -215,6 +239,9 @@ arena-personal-rank/
 │   ├── stats.js           Elo por duelos, win rate, head-to-head, matriz, desgloses
 │   └── front.js           utilidades de UI, exportadores, borradores
 ├── icons/
+├── LICENSE                La Licencia del Gato de Schrödinger (con LICENSE-MIT de respaldo)
+├── CHANGELOG.md
+├── .github/workflows/     ci.yml · release.yml · pages.yml
 ├── test/                  pruebas de desarrollo (no se empaquetan)
 ├── tools/
 │   ├── build-demo.mjs     genera la demo estática
@@ -234,6 +261,9 @@ npm test            # 25 pruebas: parser, motor, almacenamiento, sniffer, vistas
 npm run lint        # web-ext lint: 0 errores
 npm run package     # dist/arena-personal-rank-1.1.0.zip listo para AMO
 npm run amo:check   # auditoría de requisitos de AMO (24 comprobaciones)
+npm run release -- patch           # sube versión, testea, empaqueta y audita
+npm run release -- minor --sign    # además firma en AMO (AMO_JWT_ISSUER/SECRET)
+npm run release -- patch --tag     # además commit + tag vX.Y.Z (dispara el release)
 npm run demo        # regenera demo-arena-personal-rank.html
 npm run run         # Firefox con la extensión cargada y recarga en caliente
 ```
@@ -244,7 +274,7 @@ rompe, los tests lo dicen.
 
 ---
 
-## 10. Limitaciones conocidas / siguientes pasos
+## 11. Limitaciones conocidas / siguientes pasos
 
 - **Bradley-Terry** en vez de Elo para clasificación más estable con pocos datos (el Elo ya es una aproximación online).
 - **Ranking por motivo**: "mi favorito para diseño" vs "mi favorito para que funcione" — ya se guarda el dato y se muestra en el detalle, falta vista propia.
@@ -254,7 +284,49 @@ rompe, los tests lo dicen.
 
 ---
 
-## 11. Cambios
+## 12. Automatización y repositorio
+
+Repositorio: <https://github.com/MREugeneJ7/Arena-Personal-Rank>
+
+| Script | Qué hace |
+|---|---|
+| `npm test` | 27 pruebas: parser, Elo, almacenamiento, sniffer, modo en vivo, tarjeta, vistas y flujo HTML |
+| `npm run lint` | `web-ext lint` (0 errores) |
+| `npm run package` | ZIP limpio en `dist/` (sin tests, tools, amo, .github ni package.json) |
+| `npm run amo:check` | Auditoría de los 24 requisitos de AMO, incluido el contenido real del ZIP |
+| `npm run release -- patch` | Sube la versión en manifest+package+CHANGELOG, testea, empaqueta y audita |
+| `npm run release -- patch --sign` | Además firma en AMO (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`, `AMO_CHANNEL`) |
+| `npm run release -- patch --tag` | Además hace commit y crea el tag `vX.Y.Z` |
+| `npm run run` | Firefox con la extensión cargada y recarga en caliente |
+| `bash tools/setup-github.sh` | Inicializa git, primer commit y remoto correcto |
+
+### GitHub Actions
+
+- **ci.yml** — en cada push a `main` y en cada PR: tests, lint, empaquetado, auditoría de AMO y
+  subida del ZIP como artefacto.
+- **release.yml** — al empujar un tag `vX.Y.Z`: comprueba que la versión del manifest coincide con
+  el tag, testea, empaqueta y **firma y sube a AMO** con los secretos `AMO_JWT_ISSUER` y
+  `AMO_JWT_SECRET` (`AMO_CHANNEL` opcional, por defecto `unlisted`).
+- **pages.yml** — publica la demo (`demo-arena-personal-rank.html`) como página del repo.
+
+```bash
+# flujo típico de publicación
+npm run release -- patch --sign   # firma unlisted: .xpi instalable en segundos
+npm run release -- minor --tag    # o publica versión nueva vía tag + Actions
+```
+
+Secretos en GitHub → Settings → Secrets and variables → Actions:
+`AMO_JWT_ISSUER`, `AMO_JWT_SECRET` (y opcionalmente `AMO_CHANNEL=listed`).
+
+---
+
+## 13. Cambios
+
+**1.2.0** — Tarjeta flotante arrastrable y cerrable de verdad (posición persistente, ✕ que no
+reaparece), **modo automático solo para votos emitidos en el momento** (observador de clics sobre
+`button[data-perf-target="vote"]` + ventana de 15 s), historial de conversaciones viejas desviado a
+candidatos, automatización de publicación (`npm run release`, CI/release/Pages con GitHub Actions),
+ID definitivo `arena-personal-rank@inbox.00000.fyi` y licencia propia (con `LICENSE-MIT` de respaldo).
 
 **1.1.1 (pendiente)** — Empaquetado y publicación: `npm run package` para el ZIP de AMO,
 manifest con `data_collection_permissions: none`, `strict_min_version` 140 (desktop) / 142 (android),
