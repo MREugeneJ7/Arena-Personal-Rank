@@ -1,0 +1,30 @@
+{
+  "name": "arena-personal-rank",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Tu propio leaderboard de modelos hecho con tus votos de Arena.ai (extensión de Firefox)",
+  "type": "module",
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "web-ext": "^8.3.0"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "demo": "node tools/build-demo.mjs",
+    "package": "node tools/package.mjs",
+    "release": "node tools/release.mjs",
+    "amo:check": "node tools/amo-checklist.mjs",
+    "lint": "web-ext lint --source-dir . --ignore-files test/** tools/** amo/** dist/** node_modules/** .github/**",
+    "run": "web-ext run --source-dir . --ignore-files test/** tools/** amo/**"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MREugeneJ7/Arena-Personal-Rank.git"
+  },
+  "homepage": "https://github.com/MREugeneJ7/Arena-Personal-Rank#readme",
+  "bugs": {
+    "url": "https://github.com/MREugeneJ7/Arena-Personal-Rank/issues"
+  },
+  "author": "MREugeneJ7"
+}

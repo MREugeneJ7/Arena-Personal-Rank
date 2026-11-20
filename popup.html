@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Arena Personal Rank</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">A</div>
+      <div style="flex:1">
+        <h1>Mi ranking</h1>
+        <div class="note" id="subtitle">Cargando…</div>
+      </div>
+      <span id="syncPill" class="pill">—</span>
+    </div>
+
+    <div id="matchCard" class="card tight hidden"></div>
+
+    <div class="card tight">
+      <div class="row" style="margin-bottom:6px">
+        <h2>Top personal</h2>
+        <span class="sp" style="flex:1"></span>
+        <span class="pill mono" id="voteCount">—</span>
+      </div>
+      <div id="top3"><div class="empty">Sin votos aún.</div></div>
+    </div>
+
+    <div class="row" style="gap:6px">
+      <button class="btn primary" id="btnPanel" style="flex:1">Abrir panel completo</button>
+      <button class="btn" id="btnOptions" title="Ajustes">⚙︎</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:8px">Registrar decisión</h2>
+      <div class="field">
+        <label class="f">Ganador</label>
+        <input type="text" id="fWinner" placeholder="p. ej. claude-sonnet-4.5" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="f">Rival(es)</label>
+        <input type="text" id="fLoser" placeholder="p. ej. gpt-5 (separa con comas)" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="f">¿Para qué tarea la usaste?</label>
+        <input type="text" id="fTask" placeholder="p. ej. refactor de un módulo de pagos" autocomplete="off">
+      </div>
+      <div class="row" style="gap:6px;margin-top:8px">
+        <div class="field" style="flex:1">
+          <label class="f">Tipo</label>
+          <select id="fTaskType"></select>
+        </div>
+        <div class="field" style="flex:1">
+          <label class="f">Por qué</label>
+          <select id="fReason"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f">Nota (qué te hizo decidir)</label>
+        <textarea id="fRationale" maxlength="400" placeholder="Menos correcciones, mejor diseño, más rápido…"></textarea>
+      </div>
+      <div class="row" style="gap:6px;margin-top:8px">
+        <button class="btn primary" id="btnSave" style="flex:1">Guardar voto</button>
+        <button class="btn" id="btnInject" title="Inyectar el capturador en la pestaña activa de Arena">Inyectar</button>
+      </div>
+      <div class="note" id="hint" style="margin-top:6px"></div>
+    </div>
+
+    <div class="row" style="gap:6px">
+      <button class="btn ghost sm" id="btnSpy" style="flex:1">🕵️ Modo espía</button>
+      <button class="btn ghost sm" id="btnExport" style="flex:1">⬇ Exportar</button>
+    </div>
+    <button class="btn ghost sm" id="btnShowCard" style="width:100%">↺ Mostrar tarjeta flotante en Arena</button>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

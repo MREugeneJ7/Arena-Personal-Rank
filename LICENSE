@@ -1,0 +1,143 @@
+                    LA LICENCIA DEL GATO DE SCHRÖDINGER
+              (Schrödinger's Cat Public License, versión 0.9.3-rc2)
+
+Copyright (c) 2026 MREugeneJ7
+Todos los derechos reservados, salvo los que estén simultáneamente
+concedidos y no concedidos hasta que se observe el repositorio.
+
+--------------------------------------------------------------------------
+PREAMBULO (o como justificar legalmente un chiste)
+--------------------------------------------------------------------------
+
+Este software se distribuye bajo los términos de la presente licencia,
+que no ha sido revisada por ningún abogado, no ha sido validada por la OSI,
+y probablemente no sobreviviría a un juicio. Se concede permiso para usarlo,
+estudiarlo, modificarlo y redistribuirlo, sujeto a las siguientes
+condiciones, que son tan serias como el autor ha querido que sean, o sea:
+moderadamente.
+
+La licencia se llama así porque, hasta que alguien abre el buzón de issues,
+el software está simultáneamente en estado "funcional" y "roto".
+
+--------------------------------------------------------------------------
+1. CONCESION DE DERECHOS
+--------------------------------------------------------------------------
+
+Se concede permiso, libre de cargo (y libre de culpa), a cualquier persona
+que obtenga una copia de este software y de los ficheros de documentación
+asociados, para tratar el Software sin restricción, incluyendo sin
+limitación los derechos de usar, copiar, modificar, fusionar, publicar,
+distribuir, sublicenciar y/o vender copias del Software, y a permitir a las
+personas a quienes se les proporcione el Software que lo hagan también,
+sujeto a las condiciones siguientes.
+
+--------------------------------------------------------------------------
+2. CONDICIONES
+--------------------------------------------------------------------------
+
+2.1. El aviso de copyright anterior y este aviso de permiso se incluirán en
+     todas las copias o partes sustanciales del Software.
+
+2.2. Toda modificación deberá indicar, en un sitio razonable (un CHANGELOG,
+     un commit, una nota al pie o un comentario pasivo-agresivo), que el
+     Software ha sido modificado, y por quién. No hace falta que sea legible
+     por humanos, pero se agradece.
+
+2.3. Si redistribuyes el Software como extensión de navegador en un catálogo
+     público, DEBES declarar honestamente los permisos que solicita y los
+     datos que trata. Mentir en una ficha de extensión queda expresamente
+     prohibido por esta licencia, por la ley aplicable y por el sentido
+     común, en ese orden.
+
+2.4. Si el Software deja de funcionar porque el sitio web de terceros con el
+     que interactúa cambió su HTML, su API o sus estados de ánimo, el
+     Licenciatario no podrá emprender acciones legales contra el Autor,
+     ni contra el sitio, ni contra el DOM. Podrá, eso sí, abrir un issue.
+
+2.5. Queda permitido odiar el Elo. Queda igualmente permitido preferir
+     Bradley-Terry, Glicko-2, TrueSkill o una moneda al aire. Esta licencia
+     es agnóstica en materia de sistemas de puntuación.
+
+--------------------------------------------------------------------------
+3. CLÁUSULA DEL OBSERVADOR
+--------------------------------------------------------------------------
+
+Al usar el Software, el Licenciatario acepta que su preferencia por cualquier
+modelo de lenguaje colapsa en un estado definido en el momento exacto en que
+pulsa un botón que dice "A es mejor" o "B es mejor", y no antes. Dicha
+preferencia no es transferible, no es extrapolable y desde luego no es
+estadísticamente significativa con tres votos.
+
+--------------------------------------------------------------------------
+4. EXENCION DE GARANTIAS
+--------------------------------------------------------------------------
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTIA DE NINGUN TIPO, EXPRESA
+O IMPLICITA, INCLUYENDO PERO NO LIMITANDOSE A LAS GARANTIAS DE
+COMERCIABILIDAD, IDONEIDAD PARA UN FIN PARTICULAR Y NO INFRACCION.
+
+SE ADVIERTE EXPRESAMENTE DE QUE EL SOFTWARE PUEDE:
+
+  (a) confundir "Claude Sonnet 4.5" con "claude-4-5-sonnet" y partir tu
+      ranking en dos;
+  (b) ordenar tus modelos de forma que contradiga tu intuición, tu memoria
+      y tu grupo de Telegram;
+  (c) requerir que anotes por qué votaste algo, lo cual es incómodo y sin
+      embargo es lo único que hace útil el resultado;
+  (d) no detectar absolutamente nada si el sitio cambia una etiqueta.
+
+EL AUTOR NO GARANTIZA QUE EL RANKING SEA CORRECTO, SOLO QUE ES TUYO.
+
+--------------------------------------------------------------------------
+5. LIMITACION DE RESPONSABILIDAD
+--------------------------------------------------------------------------
+
+EN NINGUN CASO EL AUTOR SERA RESPONSABLE DE NINGUNA RECLAMACION, DANO U
+OTRA RESPONSABILIDAD, YA SEA EN UNA ACCION DE CONTRATO, AGRAVIO O DE OTRO
+TIPO, DERIVADA DE, FUERA DE O EN CONEXION CON EL SOFTWARE O EL USO U OTROS
+TRATOS EN EL SOFTWARE, SALVO QUE SE DEMUESTRE QUE EL DANO FUE CAUSADO POR
+UNA DECISION DE DISENO CONSCIENTE Y DOCUMENTADA, EN CUYO CASO LA PENA MAXIMA
+SERA UNA MENCIÓN EN EL README.
+
+--------------------------------------------------------------------------
+6. CLAUSULA DE SOBERBIA ESTADISTICA
+--------------------------------------------------------------------------
+
+El Licenciatario reconoce que:
+
+  - con menos de 30 votos, su ranking personal es ruido con decoración;
+  - con menos de 100, es una opinión;
+  - con más de 100, sigue siendo una opinión, pero con gráficos.
+
+Esta cláusula no otorga derechos adicionales. Otorga contexto.
+
+--------------------------------------------------------------------------
+7. TERMINACION
+--------------------------------------------------------------------------
+
+La licencia se extingue automáticamente si el Licenciatario afirma en
+público que sus resultados "demuestran" algo sobre la calidad objetiva de un
+modelo, sin haber aplicado corrección por comparaciones múltiples.
+
+Se restablece sola si el Licenciatario se disculpa en el mismo hilo.
+
+--------------------------------------------------------------------------
+8. LEY APLICABLE
+--------------------------------------------------------------------------
+
+Esta licencia se rige por las leyes de ningún país en concreto y por las
+costumbres de internet en general. Cualquier disputa se resolverá mediante
+discusión en los comentarios de un pull request, con preferencia por el
+argumento más corto.
+
+--------------------------------------------------------------------------
+9. SI DE VERDAD NECESITAS UNA LICENCIA
+--------------------------------------------------------------------------
+
+Si eres una empresa, un abogado, un revisor de catálogo de extensiones o una
+persona razonable, esta licencia no te sirve. Usa MIT. En serio: MIT es
+aburrida, breve, la entiende todo el mundo y no incluye cláusulas sobre
+gatos. Está a un `cp LICENSE-MIT LICENSE` de distancia.
+
+Este párrafo es la parte más honesta del documento.
+--------------------------------------------------------------------------

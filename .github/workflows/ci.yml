@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests + lint + AMO checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Unit + integration tests
+        run: npm test
+
+      - name: web-ext lint
+        run: npx web-ext lint --source-dir . --ignore-files "test/**" "tools/**" "amo/**" "dist/**" "node_modules/**"
+
+      - name: Build package
+        run: npm run package
+
+      - name: AMO requirements check
+        run: npm run amo:check
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xpi-zip
+          path: dist/*.zip
+          if-no-files-found: warn

@@ -1,0 +1,42 @@
+Thanks for reviewing. This extension builds a personal leaderboard from the user's own votes on
+arena.ai. It has no server component of any kind.
+
+1) NO NETWORK TRAFFIC OF ITS OWN
+   The extension never sends requests to any server. No remote endpoints, no analytics, no
+   telemetry, and data_collection_permissions is declared as "none". Every record lives in
+   browser.storage.local and the user can export or delete it at any time (panel -> Data tab).
+
+2) WHAT EACH SCRIPT DOES
+   - background.js (MV3 event page, ES module): injects the two scripts below into tabs whose URL
+     matches the single declared host permission (*://arena.ai/*), maintains the toolbar badge, and
+     is the only writer to storage.
+   - lib/parse.js (injected with world: "MAIN"): a pure text/JSON parser. It takes JSON or HTML text
+     and returns vote records. No DOM access, no network, no eval, no dynamic code.
+   - sniffer.js (world: "MAIN"): READ-ONLY observation of the page. It wraps window.fetch and
+     XMLHttpRequest.prototype.open/send in order to copy the responses the page already receives, and
+     it parses the RSC payload already embedded in the page's own HTML. It does not alter requests,
+     does not inject UI, and never initiates a request.
+   - content.js (world: "ISOLATED"): forwards what the sniffer found to the extension and renders one
+     optional floating card inside a closed shadow root (can be disabled in the options page).
+   - panel.html / popup.html / options.html: local extension pages. The "import HTML" feature reads a
+     file the user explicitly selects; nothing is uploaded.
+
+3) WHY THE HOST PERMISSION IS NEEDED
+   *://arena.ai/* is the only origin the extension can act on. There is no <all_urls> and no "tabs"
+   permission. The "scripting" permission is used only on that single origin.
+
+4) HOW TO TEST WITHOUT AN ARENA ACCOUNT
+   The source zip includes test/fixtures-arena.html, a saved arena.ai conversation page. Open the
+   extension panel -> "Spy mode" tab -> "Choose conversation HTML" and select that file: the parser
+   should report votes and list them as candidates to confirm. The ranking then works with any data.
+
+5) NO OBFUSCATION / NO BUILD STEP
+   All code is plain, readable JavaScript. The submitted package is produced by zipping the source
+   files: there is no bundler, minifier, transpiler or generated code. The full source is the add-on
+   itself, so no separate source archive is required.
+
+6) PERMISSIONS SUMMARY
+   storage   - keep the user's own votes locally
+   activeTab - act on the tab the user is on when they press a button in the popup
+   scripting - inject the two scripts above into arena.ai tabs
+   host: arena.ai only

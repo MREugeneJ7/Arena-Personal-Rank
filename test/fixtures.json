@@ -1,0 +1,670 @@
+{
+ "votes": [
+  {
+   "id": "v_0",
+   "ts": 1760000000000,
+   "source": "import",
+   "task": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "prompt": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "winner": "qwen3-max",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "qwen3-max",
+     "name": "qwen3-max"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "taskType": "codigo",
+   "reason": "mejor_resultado",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-0",
+   "note": ""
+  },
+  {
+   "id": "v_1",
+   "ts": 1760025200000,
+   "source": "capture",
+   "task": "Escribe el copy de la landing de la extensión",
+   "prompt": "Escribe el copy de la landing de la extensión",
+   "winner": "mistral-large",
+   "loser": "claude-sonnet-4.5",
+   "models": [
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    },
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    }
+   ],
+   "taskType": "copy",
+   "reason": "diseno",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-1",
+   "note": ""
+  },
+  {
+   "id": "v_2",
+   "ts": 1760050400000,
+   "source": "capture",
+   "task": "Resume este informe de mercado en 10 bullets",
+   "prompt": "Resume este informe de mercado en 10 bullets",
+   "winner": "gemini-2.5-pro",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "taskType": "investigacion",
+   "reason": "funciona",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-2",
+   "note": ""
+  },
+  {
+   "id": "v_3",
+   "ts": 1760075600000,
+   "source": "capture",
+   "task": "Diseña un dashboard de métricas semanal",
+   "prompt": "Diseña un dashboard de métricas semanal",
+   "winner": "grok-4",
+   "loser": "claude-sonnet-4.5",
+   "models": [
+    {
+     "id": "grok-4",
+     "name": "grok-4"
+    },
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    }
+   ],
+   "taskType": "diseno",
+   "reason": "menos_correcciones",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-3",
+   "note": ""
+  },
+  {
+   "id": "v_4",
+   "ts": 1760100800000,
+   "source": "import",
+   "task": "Analiza este CSV de ventas y dime la tendencia",
+   "prompt": "Analiza este CSV de ventas y dime la tendencia",
+   "winner": "llama-4-maverick",
+   "loser": "claude-sonnet-4.5",
+   "models": [
+    {
+     "id": "llama-4-maverick",
+     "name": "llama-4-maverick"
+    },
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    }
+   ],
+   "taskType": "datos",
+   "reason": "mas_rapido",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-4",
+   "note": ""
+  },
+  {
+   "id": "v_5",
+   "ts": 1760126000000,
+   "source": "capture",
+   "task": "Propón un roadmap de 3 meses para el producto",
+   "prompt": "Propón un roadmap de 3 meses para el producto",
+   "winner": "claude-sonnet-4.5",
+   "loser": "llama-4-maverick",
+   "models": [
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    },
+    {
+     "id": "llama-4-maverick",
+     "name": "llama-4-maverick"
+    }
+   ],
+   "taskType": "producto",
+   "reason": "mas_claro",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-5",
+   "note": ""
+  },
+  {
+   "id": "v_6",
+   "ts": 1760151200000,
+   "source": "capture",
+   "task": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "prompt": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "winner": "mistral-large",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "taskType": "otros",
+   "reason": "preferencia",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-6",
+   "note": ""
+  },
+  {
+   "id": "v_7",
+   "ts": 1760176400000,
+   "source": "capture",
+   "task": "Genera nombres para la extensión",
+   "prompt": "Genera nombres para la extensión",
+   "winner": "deepseek-v3.2",
+   "loser": "claude-sonnet-4.5",
+   "models": [
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    },
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    }
+   ],
+   "taskType": "codigo",
+   "reason": "mejor_resultado",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-7",
+   "note": ""
+  },
+  {
+   "id": "v_8",
+   "ts": 1760201600000,
+   "source": "import",
+   "task": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "prompt": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "winner": "claude-sonnet-4.5",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "taskType": "copy",
+   "reason": "diseno",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-8",
+   "note": ""
+  },
+  {
+   "id": "v_9",
+   "ts": 1760226800000,
+   "source": "capture",
+   "task": "Escribe el copy de la landing de la extensión",
+   "prompt": "Escribe el copy de la landing de la extensión",
+   "winner": "gemini-2.5-pro",
+   "loser": "mistral-large",
+   "models": [
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    },
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    }
+   ],
+   "taskType": "investigacion",
+   "reason": "funciona",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-9",
+   "note": ""
+  },
+  {
+   "id": "v_10",
+   "ts": 1760252000000,
+   "source": "capture",
+   "task": "Resume este informe de mercado en 10 bullets",
+   "prompt": "Resume este informe de mercado en 10 bullets",
+   "winner": "gpt-5",
+   "loser": "deepseek-v3.2",
+   "models": [
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    },
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    }
+   ],
+   "taskType": "diseno",
+   "reason": "menos_correcciones",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-10",
+   "note": ""
+  },
+  {
+   "id": "v_11",
+   "ts": 1760277200000,
+   "source": "capture",
+   "task": "Diseña un dashboard de métricas semanal",
+   "prompt": "Diseña un dashboard de métricas semanal",
+   "winner": "claude-sonnet-4.5",
+   "loser": "gemini-2.5-pro",
+   "models": [
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    },
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    }
+   ],
+   "taskType": "datos",
+   "reason": "mas_rapido",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-11",
+   "note": ""
+  },
+  {
+   "id": "v_12",
+   "ts": 1760302400000,
+   "source": "import",
+   "task": "Analiza este CSV de ventas y dime la tendencia",
+   "prompt": "Analiza este CSV de ventas y dime la tendencia",
+   "winner": "grok-4",
+   "loser": "gemini-2.5-pro",
+   "models": [
+    {
+     "id": "grok-4",
+     "name": "grok-4"
+    },
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    }
+   ],
+   "taskType": "producto",
+   "reason": "mas_claro",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-12",
+   "note": ""
+  },
+  {
+   "id": "v_13",
+   "ts": 1760327600000,
+   "source": "capture",
+   "task": "Propón un roadmap de 3 meses para el producto",
+   "prompt": "Propón un roadmap de 3 meses para el producto",
+   "winner": "gpt-5",
+   "loser": "deepseek-v3.2",
+   "models": [
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    },
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    }
+   ],
+   "taskType": "otros",
+   "reason": "preferencia",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-13",
+   "note": ""
+  },
+  {
+   "id": "v_14",
+   "ts": 1760352800000,
+   "source": "capture",
+   "task": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "prompt": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "winner": "mistral-large",
+   "loser": "grok-4",
+   "models": [
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    },
+    {
+     "id": "grok-4",
+     "name": "grok-4"
+    }
+   ],
+   "taskType": "codigo",
+   "reason": "mejor_resultado",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-14",
+   "note": ""
+  },
+  {
+   "id": "v_15",
+   "ts": 1760378000000,
+   "source": "capture",
+   "task": "Genera nombres para la extensión",
+   "prompt": "Genera nombres para la extensión",
+   "winner": "llama-4-maverick",
+   "loser": "mistral-large",
+   "models": [
+    {
+     "id": "llama-4-maverick",
+     "name": "llama-4-maverick"
+    },
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    }
+   ],
+   "taskType": "copy",
+   "reason": "diseno",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-15",
+   "note": ""
+  },
+  {
+   "id": "v_16",
+   "ts": 1760403200000,
+   "source": "import",
+   "task": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "prompt": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "winner": "mistral-large",
+   "loser": "gemini-2.5-pro",
+   "models": [
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    },
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    }
+   ],
+   "taskType": "investigacion",
+   "reason": "funciona",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-16",
+   "note": ""
+  },
+  {
+   "id": "v_17",
+   "ts": 1760428400000,
+   "source": "capture",
+   "task": "Escribe el copy de la landing de la extensión",
+   "prompt": "Escribe el copy de la landing de la extensión",
+   "winner": "qwen3-max",
+   "loser": "gemini-2.5-pro",
+   "models": [
+    {
+     "id": "qwen3-max",
+     "name": "qwen3-max"
+    },
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    }
+   ],
+   "taskType": "diseno",
+   "reason": "menos_correcciones",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-17",
+   "note": ""
+  },
+  {
+   "id": "v_18",
+   "ts": 1760453600000,
+   "source": "capture",
+   "task": "Resume este informe de mercado en 10 bullets",
+   "prompt": "Resume este informe de mercado en 10 bullets",
+   "winner": "gpt-5",
+   "loser": "deepseek-v3.2",
+   "models": [
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    },
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    }
+   ],
+   "taskType": "datos",
+   "reason": "mas_rapido",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-18",
+   "note": ""
+  },
+  {
+   "id": "v_19",
+   "ts": 1760478800000,
+   "source": "capture",
+   "task": "Diseña un dashboard de métricas semanal",
+   "prompt": "Diseña un dashboard de métricas semanal",
+   "winner": "gemini-2.5-pro",
+   "loser": "mistral-large",
+   "models": [
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    },
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    }
+   ],
+   "taskType": "producto",
+   "reason": "mas_claro",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-19",
+   "note": ""
+  },
+  {
+   "id": "v_20",
+   "ts": 1760504000000,
+   "source": "import",
+   "task": "Analiza este CSV de ventas y dime la tendencia",
+   "prompt": "Analiza este CSV de ventas y dime la tendencia",
+   "winner": "mistral-large",
+   "loser": "deepseek-v3.2",
+   "models": [
+    {
+     "id": "mistral-large",
+     "name": "mistral-large"
+    },
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    }
+   ],
+   "taskType": "otros",
+   "reason": "preferencia",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-20",
+   "note": ""
+  },
+  {
+   "id": "v_21",
+   "ts": 1760529200000,
+   "source": "capture",
+   "task": "Propón un roadmap de 3 meses para el producto",
+   "prompt": "Propón un roadmap de 3 meses para el producto",
+   "winner": "gpt-5",
+   "loser": "deepseek-v3.2",
+   "models": [
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    },
+    {
+     "id": "deepseek-v3.2",
+     "name": "deepseek-v3.2"
+    }
+   ],
+   "taskType": "codigo",
+   "reason": "mejor_resultado",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-21",
+   "note": ""
+  },
+  {
+   "id": "v_22",
+   "ts": 1760554400000,
+   "source": "capture",
+   "task": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "prompt": "Explícame el trade-off entre Elo y Bradley-Terry",
+   "winner": "gpt-5",
+   "loser": "qwen3-max",
+   "models": [
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    },
+    {
+     "id": "qwen3-max",
+     "name": "qwen3-max"
+    }
+   ],
+   "taskType": "copy",
+   "reason": "diseno",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-22",
+   "note": ""
+  },
+  {
+   "id": "v_23",
+   "ts": 1760579600000,
+   "source": "capture",
+   "task": "Genera nombres para la extensión",
+   "prompt": "Genera nombres para la extensión",
+   "winner": "claude-sonnet-4.5",
+   "loser": "llama-4-maverick",
+   "models": [
+    {
+     "id": "claude-sonnet-4.5",
+     "name": "claude-sonnet-4.5"
+    },
+    {
+     "id": "llama-4-maverick",
+     "name": "llama-4-maverick"
+    }
+   ],
+   "taskType": "investigacion",
+   "reason": "funciona",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-23",
+   "note": ""
+  },
+  {
+   "id": "v_24",
+   "ts": 1760604800000,
+   "source": "import",
+   "task": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "prompt": "Refactoriza el módulo de pagos a TypeScript con tests",
+   "winner": "llama-4-maverick",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "llama-4-maverick",
+     "name": "llama-4-maverick"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "taskType": "diseno",
+   "reason": "menos_correcciones",
+   "rationale": "",
+   "url": "https://arena.ai/c/ejemplo-24",
+   "note": ""
+  },
+  {
+   "id": "v_25",
+   "ts": 1760630000000,
+   "source": "capture",
+   "task": "Escribe el copy de la landing de la extensión",
+   "prompt": "Escribe el copy de la landing de la extensión",
+   "winner": "gemini-2.5-pro",
+   "loser": "qwen3-max",
+   "models": [
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    },
+    {
+     "id": "qwen3-max",
+     "name": "qwen3-max"
+    }
+   ],
+   "taskType": "datos",
+   "reason": "mas_rapido",
+   "rationale": "Mejor en este caso: menos correcciones y estructura más clara.",
+   "url": "https://arena.ai/c/ejemplo-25",
+   "note": ""
+  }
+ ],
+ "candidates": [
+  {
+   "id": "c1",
+   "key": "k1",
+   "ts": 1761000000000,
+   "winner": "gemini-2.5-pro",
+   "loser": "gpt-5",
+   "models": [
+    {
+     "id": "gemini-2.5-pro",
+     "name": "gemini-2.5-pro"
+    },
+    {
+     "id": "gpt-5",
+     "name": "gpt-5"
+    }
+   ],
+   "prompt": "Optimiza esta query SQL",
+   "url": "https://arena.ai/c/viejo-1",
+   "imported": false
+  },
+  {
+   "id": "c2",
+   "key": "k2",
+   "ts": 1762000000000,
+   "winner": "",
+   "loser": "",
+   "models": [
+    {
+     "id": "grok-4",
+     "name": "grok-4"
+    },
+    {
+     "id": "qwen3-max",
+     "name": "qwen3-max"
+    }
+   ],
+   "prompt": "Debate sobre arquitectura",
+   "url": "https://arena.ai/c/viejo-2",
+   "imported": false
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+web-ext-artifacts/
+*.zip
+*.xpi
+.DS_Store
+*.log
+.env

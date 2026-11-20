@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi ranking · Arena Personal Rank</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="panel">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">A</div>
+      <div>
+        <h1>Mi ranking de modelos</h1>
+        <div class="note">Tu leaderboard personal, a partir de tus propias votaciones en Arena.</div>
+      </div>
+      <span class="sp"></span>
+      <span id="statusPill" class="pill">—</span>
+      <button class="btn ghost sm" id="btnOptions" title="Ajustes">⚙︎</button>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="ranking" class="on">Ranking</button>
+      <button data-tab="notas">Notas</button>
+      <button data-tab="espia">Modo espía</button>
+      <button data-tab="datos">Datos</button>
+    </div>
+
+    <!-- ============ RANKING ============ -->
+    <section id="view-ranking">
+      <div class="grid g4" id="kpis" style="margin-bottom:12px"></div>
+
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px; gap:12px; align-items:start">
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <h2>Clasificación</h2>
+            <span class="sp"></span>
+            <span class="muted" id="rankCount" style="font-size:11px"></span>
+          </div>
+          <div class="selects" style="margin-bottom:10px">
+            <select id="fTask"></select>
+            <select id="fReason"></select>
+            <input type="search" id="fSearch" placeholder="Buscar modelo o nota…" style="flex:1;min-width:120px">
+          </div>
+          <div id="ranking"></div>
+          <div class="note" style="margin-top:8px">
+            Elo personal · K=<span id="kLabel">24</span> · cada voto es un duelo contra el campo de esa votación.
+            Haz clic en un modelo para ver su detalle.
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card tight">
+            <h3 style="margin-bottom:6px">Evolución del Elo</h3>
+            <svg class="spark" id="spark" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+            <div class="legend" id="sparkLegend"></div>
+          </div>
+          <div class="card" id="detail">
+            <div class="empty">Elige un modelo en la clasificación.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOTAS ============ -->
+    <section id="view-notas" class="hidden">
+      <div class="card" style="margin-bottom:12px">
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          <h2>Tus decisiones</h2>
+          <span class="sp"></span>
+          <select id="nTask" style="width:auto"></select>
+          <select id="nSort" style="width:auto">
+            <option value="recent">Más recientes</option>
+            <option value="old">Más antiguas</option>
+            <option value="noted">Solo con nota</option>
+          </select>
+          <input type="search" id="nSearch" placeholder="Buscar…" style="width:160px">
+        </div>
+        <div class="note" style="margin-top:6px">
+          Aquí ajustas el <b>ganador</b>, el <b>por qué</b> y <b>para qué tarea</b>; cada cambio recalcula el ranking.
+        </div>
+      </div>
+      <div class="list" id="notesList"></div>
+    </section>
+
+    <!-- ============ ESPÍA ============ -->
+    <section id="view-espia" class="hidden">
+      <div class="card" style="margin-bottom:12px">
+        <h2>Modo espía: recuperar decisiones viejas</h2>
+        <div class="note" style="margin-top:6px;line-height:1.6">
+          Abre tus pestañas de <b>arena.ai</b> con historial (o recarga el historial), vuelve aquí y pulsa escanear.
+          El sniffer de la extensión lee en local los datos que la propia web ya tiene cargados —sin tocar la
+          interfaz de Arena— y los deja aquí como candidatos para que los confirmes. Nada se envía a ningún servidor.
+        </div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+          <button class="btn primary" id="btnScan">🔍 Escanear pestañas de Arena</button>
+          <button class="btn" id="btnScanHtml">📄 Leer el HTML de esas pestañas</button>
+          <button class="btn" id="btnReload">Recargar candidatos</button>
+          <span class="muted" id="scanInfo" style="font-size:11px"></span>
+        </div>
+        <div class="hr" style="margin:12px 0"></div>
+        <h3>O directamente desde un HTML guardado</h3>
+        <div class="note" style="margin-top:4px">
+          Abre la conversación en Arena → <code>Ctrl+S</code> → guardar como «página web completa» (o «solo HTML») →
+          suelta el fichero aquí. No necesita red: el parser lee el payload que viene dentro del HTML.
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+          <input type="file" id="fileHtml" accept=".html,.htm,text/html" style="display:none">
+          <button class="btn primary" id="btnPickHtml">📂 Elegir HTML de una conversación</button>
+          <span class="muted" id="htmlInfo" style="font-size:11px"></span>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <h2>Candidatos</h2>
+        <span class="sp"></span>
+        <button class="btn sm" id="btnImportAll">Importar todos</button>
+        <button class="btn sm danger" id="btnDiscardAll">Descartar todos</button>
+      </div>
+      <div id="candidates"></div>
+    </section>
+
+    <!-- ============ DATOS ============ -->
+    <section id="view-datos" class="hidden">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Exportar</h2>
+          <div class="note" style="margin:6px 0 10px">Tus datos son tuyos: están en <code>browser.storage.local</code> y nunca salen de tu equipo.</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <button class="btn" id="btnExpJson">⬇ JSON</button>
+            <button class="btn" id="btnExpCsv">⬇ CSV (Excel)</button>
+            <button class="btn" id="btnExpMd">⬇ Markdown</button>
+            <button class="btn" id="btnCopyMd">⧉ Copiar resumen</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Importar / limpiar</h2>
+          <div class="note" style="margin:6px 0 10px">Importa un JSON exportado antes (se deduplican automáticamente).</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
+            <button class="btn" id="btnImpJson">⬆ Importar JSON</button>
+            <button class="btn danger" id="btnWipe">Borrar todo</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2>Diagnóstico</h2>
+        <div class="note" style="margin-top:6px">Si la captura automática no pilla votos, revisa esto:</div>
+        <div id="diag" style="margin-top:8px"></div>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="pill ok" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:none"></div>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

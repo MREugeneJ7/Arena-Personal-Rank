@@ -1,0 +1,74 @@
+name: Release (AMO)
+
+# Se dispara al empujar un tag vX.Y.Z
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Canal de AMO'
+        type: choice
+        options: [unlisted, listed]
+        default: unlisted
+
+jobs:
+  sign:
+    name: Sign & upload to AMO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm install
+
+      - name: Check secrets
+        run: |
+          if [ -z "${{ secrets.AMO_JWT_ISSUER }}" ] || [ -z "${{ secrets.AMO_JWT_SECRET }}" ]; then
+            echo "::error::Faltan los secretos AMO_JWT_ISSUER / AMO_JWT_SECRET en el repositorio."
+            exit 1
+          fi
+
+      - name: Verify version matches tag
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/v}"
+            if [ "$VERSION" != "$TAG" ]; then
+              echo "::error::manifest.json ($VERSION) y el tag ($TAG) no coinciden"
+              exit 1
+            fi
+          fi
+          echo "Versión: $VERSION"
+
+      - name: Tests
+        run: npm test
+
+      - name: Package
+        run: npm run package
+
+      - name: Sign with web-ext
+        env:
+          CHANNEL: ${{ github.event.inputs.channel || 'unlisted' }}
+        run: |
+          npx web-ext sign \
+            --source-dir . \
+            --ignore-files "test/**" "tools/**" "amo/**" "dist/**" "node_modules/**" \
+            --artifacts-dir web-ext-artifacts \
+            --channel "$CHANNEL" \
+            --api-key "${{ secrets.AMO_JWT_ISSUER }}" \
+            --api-secret "${{ secrets.AMO_JWT_SECRET }}" \
+            --approval-timeout 0
+
+      - name: Upload signed xpi
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-xpi
+          path: |
+            web-ext-artifacts/*.xpi
+            dist/*.zip
+          if-no-files-found: warn
