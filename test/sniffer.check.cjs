@@ -9,7 +9,9 @@ if (!JSDOM) {
   process.exit(0);
 }
 
-const htmlFixture = fs.readFileSync('/home/user/arena-personal-rank/test/fixtures-arena.html', 'utf8');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const htmlFixture = fs.readFileSync(path.join(ROOT, 'test/fixtures-arena.html'), 'utf8');
 
 const dom = new JSDOM(`<!DOCTYPE html><html><body>
   <h1>Compara estos dos modelos</h1>
@@ -46,8 +48,8 @@ window.fetch = async () => ({
 });
 
 // parser primero, como hace background.js
-window.eval(fs.readFileSync('/home/user/arena-personal-rank/lib/parse.js', 'utf8'));
-window.eval(fs.readFileSync('/home/user/arena-personal-rank/sniffer.js', 'utf8'));
+window.eval(fs.readFileSync(path.join(ROOT, 'lib/parse.js'), 'utf8'));
+window.eval(fs.readFileSync(path.join(ROOT, 'sniffer.js'), 'utf8'));
 
 (async () => {
   // 1. Un voto que llega SIN clic (historial al abrir una conversación):
@@ -95,8 +97,8 @@ window.eval(fs.readFileSync('/home/user/arena-personal-rank/sniffer.js', 'utf8')
   w2.addEventListener('apr-vote', (e) => seen2.push(e.detail));
   let records2 = null;
   w2.document.addEventListener('apr-records', (e) => { records2 = JSON.parse(e.detail); });
-  w2.eval(fs.readFileSync('/home/user/arena-personal-rank/lib/parse.js', 'utf8'));
-  w2.eval(fs.readFileSync('/home/user/arena-personal-rank/sniffer.js', 'utf8'));
+  w2.eval(fs.readFileSync(path.join(ROOT, 'lib/parse.js'), 'utf8'));
+  w2.eval(fs.readFileSync(path.join(ROOT, 'sniffer.js'), 'utf8'));
   await new Promise((r) => setTimeout(r, 300));
   w2.dispatchEvent(new w2.Event('apr-capture'));
   await new Promise((r) => setTimeout(r, 100));
@@ -124,8 +126,8 @@ window.eval(fs.readFileSync('/home/user/arena-personal-rank/sniffer.js', 'utf8')
       });
     }
   });
-  w3.eval(fs.readFileSync('/home/user/arena-personal-rank/lib/parse.js', 'utf8'));
-  w3.eval(fs.readFileSync('/home/user/arena-personal-rank/sniffer.js', 'utf8'));
+  w3.eval(fs.readFileSync(path.join(ROOT, 'lib/parse.js'), 'utf8'));
+  w3.eval(fs.readFileSync(path.join(ROOT, 'sniffer.js'), 'utf8'));
   await new Promise((r) => setTimeout(r, 200));
   w3.dispatchEvent(new w3.CustomEvent('apr-live-intent', { detail: '15000' }));
   await w3.fetch('/api/vote', { method: 'POST' });

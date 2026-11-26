@@ -3,6 +3,8 @@
 **Tu propio leaderboard de modelos, hecho con tus votos de Arena.ai.** Arena te enseña las estadísticas globales de todo el mundo; esta extensión te enseña las **tuyas**: qué modelos prefieres *tú*, en qué tipo de tareas, y por qué.
 
 > Proyecto irónico-autorreferencial: un ranking personal montado encima de Arena para no depender del ranking global de Arena. Nada sale de tu navegador.
+>
+> **Código abierto (MIT):** Arena.ai cambia a menudo; si encuentras algún fallo o quieres corregirlo, por favor [abre un issue o envía un Pull Request](https://github.com/MREugeneJ7/Arena-Personal-Rank/issues).
 
 ---
 

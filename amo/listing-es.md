@@ -67,6 +67,10 @@ cero, el Elo total se conserva y el ranking no se desmadra con el tiempo.
 AVISO
 Proyecto personal e independiente, sin relación con Arena.ai ni con sus responsables. No está
 afiliado ni patrocinado por Arena. Los nombres de modelos y las marcas pertenecen a sus dueños.
+
+Código abierto (MIT): Arena.ai cambia con frecuencia, así que si encuentras algún fallo o quieres
+ayudar a mejorarlo, por favor repórtalo o envía un Pull Request en:
+https://github.com/MREugeneJ7/Arena-Personal-Rank/issues
 ```
 
 **EN**
@@ -106,6 +110,10 @@ are zero-sum, so total Elo is preserved and the ranking stays stable over time.
 NOTICE
 Independent personal project, not affiliated with or endorsed by Arena.ai. Model names and
 trademarks belong to their respective owners.
+
+Open source (MIT): Arena.ai changes frequently, so if you spot any bug or want to help improve it,
+please report it or submit a Pull Request at:
+https://github.com/MREugeneJ7/Arena-Personal-Rank/issues
 ```
 
 ---

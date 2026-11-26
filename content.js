@@ -18,7 +18,10 @@
   /* ---------- 1. reenvío de lo que captura el sniffer ---------- */
 
   window.addEventListener('apr-vote', (ev) => {
-    const detail = ev.detail;
+    let detail = ev.detail;
+    if (typeof detail === 'string') {
+      try { detail = JSON.parse(detail); } catch (e) { detail = null; }
+    }
     if (!detail) return;
     send({ type: 'apr:capture', payload: detail }).then((res) => {
       if (res && res.added) {
@@ -140,6 +143,8 @@
 
   function ensureHost() {
     if (shadow) return shadow;
+    const old = document.getElementById(HOST_ID);
+    if (old) old.remove();
     const host = document.createElement('div');
     host.id = HOST_ID;
     const root = host.attachShadow({ mode: 'open' });

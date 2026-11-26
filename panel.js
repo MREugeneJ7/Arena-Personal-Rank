@@ -318,12 +318,18 @@ function renderCandidates() {
     return;
   }
 
-  box.innerHTML = cands.slice(0, 60).map((c) => {
-    const names = (c.models || []).map((m) => m.name);
+  const isOpaque = (s) => window.APRParse && window.APRParse.isOpaqueId && window.APRParse.isOpaqueId(s);
+  const cleanCands = cands.filter((c) => c.winner || (c.models || []).filter((m) => m && m.name && !isOpaque(m.name)).length >= 2);
+  box.innerHTML = cleanCands.slice(0, 60).map((c) => {
+    const names = (c.models || []).map((m) => m.name).filter((n) => n && !isOpaque(n));
+    const tagText = c.winner
+      || (String(c.rawType || '').includes('ambos_malos') ? 'ambos malos (empate)'
+        : String(c.rawType || '').includes('empate') ? 'empate (ambos buenos)'
+        : 'sin ganador detectado');
     return `
     <div class="item" data-cand="${c.id}">
       <div class="h">
-        <span class="tag ${c.winner ? 'win' : ''}">${esc(c.winner || 'sin ganador detectado')}</span>
+        <span class="tag ${c.winner ? 'win' : ''}">${esc(tagText)}</span>
         ${c.unresolved ? '<span class="tag" title="La captura llegó incompleta: escribe el ganador o descártalo">incompleto</span>' : ''}
         ${names.length ? `<span class="muted">de ${esc(names.slice(0, 4).join(' · '))}</span>` : ''}
         <span style="flex:1"></span>
@@ -553,8 +559,8 @@ function wire() {
   });
   $('#btnReload').addEventListener('click', async () => { state.pending = await getPending(); renderAll(); });
   $('#btnImportAll').addEventListener('click', async () => {
-    const cands = (state.pending.candidates || []).filter((c) => c.winner);
-    if (!cands.length) return toast('Ningún candidato tiene ganador todavía');
+    const cands = (state.pending.candidates || []).filter((c) => c.winner || ((c.models || []).length >= 2 && !c.unresolved));
+    if (!cands.length) return toast('Ningún candidato está listo para importar todavía');
     if (!confirm(`¿Importar ${cands.length} candidatos? Después puedes ajustar cada uno en Notas.`)) return;
     const votes = cands.map((c) => ({
       winner: c.winner,

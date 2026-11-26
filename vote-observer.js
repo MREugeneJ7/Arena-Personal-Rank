@@ -118,7 +118,32 @@
 
   /* ---------- 2. nombres de modelo desde el DOM ---------- */
 
-  const MODEL_HINT = /^(gpt|claude|gemini|grok|llama|qwen|deepseek|mistral|kimi|glm|step|nvidia|o[1-4]|sonnet|opus|haiku)[\w.\-]*/i;
+  const MODEL_HINT = /^(gpt|claude|gemini|grok|llama|qwen|deepseek|mistral|kimi|glm|step|nvidia|flux|uni|imagen|veo|sora|kling|runway|luma|pika|hailuo|wan|seedance|sonar|perplexity|recraft|ideogram|midjourney|dall-e|sdxl|command|ernie|hunyuan|minimax|yi|o[1-4]|sonnet|opus|haiku)[\w.\-/:]*/i;
+
+  const isOpaqueId = (name) => {
+    const P = window.APRParse;
+    if (P && P.isOpaqueId && P.isOpaqueId(name)) return true;
+    const t = String(name || '').trim();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t) || /^[0-9a-f]{24,}$/i.test(t);
+  };
+
+  function pickModelText(root) {
+    if (!root) return '';
+    try {
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = tw.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest('pre, code, script, style, svg')) continue;
+        const t = (node.nodeValue || '').trim().split('\n')[0].trim();
+        if (!t || t.length < 2 || t.length > 60 || isPlaceholder(t) || isOpaqueId(t)) continue;
+        if (MODEL_HINT.test(t) || (!/\s/.test(t) && /^[a-z0-9][a-z0-9._:/-]{1,58}$/i.test(t) && /[-.\d]/.test(t))) {
+          return t;
+        }
+      }
+    } catch (e) { /* noop */ }
+    return '';
+  }
 
   function domSideNames() {
     const out = {};
@@ -129,16 +154,42 @@
       );
       slots.forEach((el) => {
         const pos = lower(el.getAttribute('data-participant-position') || el.getAttribute('data-side') || '');
-        const name = (el.getAttribute('data-model') || el.textContent || '').trim();
-        if ((pos === 'a' || pos === 'b') && name && name.length < 60) {
-          out[pos] = out[pos] || name.split('\n')[0].trim();
+        const name = (el.getAttribute('data-model') || el.textContent || '').trim().split('\n')[0].trim();
+        if ((pos === 'a' || pos === 'b') && name && name.length < 60 && !isPlaceholder(name)) {
+          out[pos] = out[pos] || name;
         }
       });
+      // carrusel (chat, search, image, video)
+      if (!out.a || !out.b) {
+        const slides = document.querySelectorAll('[aria-roledescription="slide"], [roledescription="slide"]');
+        if (slides.length >= 2) {
+          const a = pickModelText(slides[0]);
+          const b = pickModelText(slides[1]);
+          if (a) out.a = out.a || a;
+          if (b) out.b = out.b || b;
+        }
+      }
+      // pestañas de vista previa (modo code)
+      if (!out.a || !out.b) {
+        const tablists = document.querySelectorAll('[role="tablist"]');
+        for (const tl of tablists) {
+          const tabs = tl.querySelectorAll('[role="tab"]');
+          if (tabs.length >= 2) {
+            const a = pickModelText(tabs[0]);
+            const b = pickModelText(tabs[1]);
+            if (a && b && lower(a) !== lower(b)) {
+              out.a = out.a || a;
+              out.b = out.b || b;
+              break;
+            }
+          }
+        }
+      }
       // títulos de tarjeta de respuesta
       if (!out.a || !out.b) {
         const heads = [...document.querySelectorAll('[class*="model"], [class*="Model"]')]
-          .map((el) => (el.textContent || '').trim())
-          .filter((t) => t && t.length <= 60 && MODEL_HINT.test(t));
+          .map((el) => (el.textContent || '').trim().split('\n')[0].trim())
+          .filter((t) => t && t.length <= 60 && !isPlaceholder(t) && MODEL_HINT.test(t));
         if (heads.length >= 2) {
           out.a = out.a || heads[0];
           out.b = out.b || heads[1];
@@ -172,40 +223,9 @@
   /** Convierte {models:[A,B], winner, loser} + lado elegido -> voto explícito. */
   const isPlaceholder = (name) => {
     const P = window.APRParse;
-    return P && P.isPlaceholderName ? P.isPlaceholderName(name) : false;
+    if (P && P.isPlaceholderName && P.isPlaceholderName(name)) return true;
+    return /^(asistente|assistant|opci[oó]n|option|respuesta|response|modelo|model|answer)\s*[-_#]?\s*([ab12]|[ivx]+)$/i.test(String(name || '').trim());
   };
-
-  function resolveBySide(side, vote) {
-    const raw = (vote.models || []).filter((m) => m && m.name);
-    const models = raw.filter((m) => !isPlaceholder(m.name));
-    if (models.length < 2) {
-      // Placeholders: no resolvemos todavía, pero dejamos rastro para depurar
-      try {
-        window.dispatchEvent(new CustomEvent('apr-debug', {
-          detail: JSON.stringify({ step: 'resolveBySide', side, raw: raw.map((m) => m.name), why: 'placeholders' })
-        }));
-      } catch (e) { /* noop */ }
-      return null;
-    }
-    const winnerName = lower(vote.winner);
-    // Si el feedback ya dice qué modelo ganó y ese modelo está en la lista,
-    // ese es el bueno: es el más fiable de todos.
-    if (winnerName) {
-      const match = models.find((m) => lower(m.name) === winnerName);
-      if (match) {
-        const other = models.find((m) => m !== match);
-        return { ...vote, winner: match.name, loser: other ? other.name : '' };
-      }
-    }
-    // Orden por posición de participante si viene en los modelos
-    const byPos = (pos) => models.find((m) => lower(m.position || m.side || '') === pos);
-    const a = byPos('a') || models[0];
-    const b = byPos('b') || models[1];
-    if (side === 'a') return { ...vote, winner: a.name, loser: b.name };
-    if (side === 'b') return { ...vote, winner: b.name, loser: a.name };
-    if (side === 'tie') return { ...vote, winner: '', loser: '' };
-    return null;
-  }
 
   /* ---------- 4. anunciar el voto en vivo ---------- */
 
@@ -239,7 +259,7 @@
    *  es mejor no guardar nada que guardar un voto con nombre falso. */
   function resolveBySide(side, vote) {
     const raw = (vote.models || []).filter((m) => m && m.name);
-    const models = raw.filter((m) => !isPlaceholder(m.name));
+    const models = raw.filter((m) => !isPlaceholder(m.name) && !isOpaqueId(m.name));
     if (models.length < 2) return null;
 
     const winnerName = lower(vote.winner);
@@ -360,6 +380,26 @@
         });
       }
     });
+    // Si los nombres estaban ocultos ("Asistente A/B", "Opción A/B"), Arena los revela
+    // en el DOM tras votar: comprobamos periódicamente por si el sniffer no los captó.
+    if (info.side !== 'bad' && info.side !== 'unknown') {
+      [450, 1200, 2500, 4500].forEach((d) => setTimeout(() => {
+        if (!expected || Date.now() > windowOpenUntil) return;
+        const dom = domSideNames();
+        if (dom.a && dom.b && !isPlaceholder(dom.a) && !isPlaceholder(dom.b)) {
+          onFeedback({
+            detail: JSON.stringify({
+              models: [
+                { id: dom.a, name: dom.a, position: 'a' },
+                { id: dom.b, name: dom.b, position: 'b' }
+              ],
+              url: location.href,
+              ts: Date.now()
+            })
+          });
+        }
+      }, d));
+    }
   }, true);
 
   /* ---------- 6. arranque: resolver pendientes al cargar ---------- */

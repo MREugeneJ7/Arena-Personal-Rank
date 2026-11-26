@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import '/home/user/arena-personal-rank/lib/parse.js';
+import '../lib/parse.js';
 
 const P = globalThis.APRParse;
 const conv = JSON.parse(fs.readFileSync(new URL('./fixtures-conv.json', import.meta.url)));
@@ -93,4 +93,42 @@ test('rendimiento: HTML de 2 MB por debajo de 1,5 s', () => {
   const t0 = Date.now();
   P.fromHTML(html);
   assert.ok(Date.now() - t0 < 1500, 'parser rápido');
+});
+
+test('feedback suelto con UUIDs no mete el ID como nombre de modelo', () => {
+  const uuidA = '0195c1b2-1111-7000-8000-000000000001';
+  const uuidB = '0195c1b2-2222-7000-8000-000000000002';
+  const votes = P.fromText(JSON.stringify({
+    value: 'model_a',
+    modelAId: uuidA,
+    modelBId: uuidB
+  }));
+  assert.equal(votes.length, 1);
+  assert.equal(votes[0].winner, '');
+  assert.equal(votes[0].loser, '');
+  assert.equal(votes[0].unresolved, true);
+  assert.deepEqual(votes[0].models.map((m) => m.name), ['', '']);
+});
+
+test('ambos mal (both_bad) se parsea como empate resuelto si hay nombres reales', () => {
+  const votes = P.votesFromObject({
+    messages: [{ id: 'm1', role: 'user', content: [{ type: 'text', text: 'test' }], evaluationId: 'e1' }],
+    pairwiseFeedbacks: [{ value: 'both_bad', messageAId: 'm1', modelAId: 'idA', modelBId: 'idB' }],
+    revealedModels: [{ id: 'idA', displayName: 'gpt-6.2' }, { id: 'idB', displayName: 'claude-4.5' }]
+  });
+  assert.equal(votes.length, 1);
+  assert.equal(votes[0].winner, '');
+  assert.equal(votes[0].loser, '');
+  assert.equal(votes[0].unresolved, false);
+  assert.ok(votes[0].rawType.includes('ambos_malos'));
+  assert.deepEqual(votes[0].models.map((m) => m.name), ['gpt-6.2', 'claude-4.5']);
+});
+
+test('voteFromGenericNode ignora UUIDs en modelId / modelA / modelB', () => {
+  const votes = P.fromText(JSON.stringify({
+    modelA: { id: '01a1fb01-a30d-7438-aa7e-21240c18b04c' },
+    modelB: { id: '01a13128-fbce-7dfb-94c0-6a032479956d' },
+    models: ['01a1fb01-a30d-7438-aa7e-21240c18b04c', '01a13128-fbce-7dfb-94c0-6a032479956d']
+  }));
+  assert.equal(votes.length, 0);
 });

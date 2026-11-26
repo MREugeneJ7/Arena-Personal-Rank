@@ -69,7 +69,7 @@ async function injectIfArena(tabId, url) {
 }
 
 browser.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.status === 'complete' && tab) injectIfArena(tabId, tab.url);
+  if ((info.status === 'complete' || info.url) && tab) injectIfArena(tabId, info.url || tab.url);
 });
 
 /* ---------- insignia ---------- */
@@ -103,19 +103,38 @@ async function enqueueRecords(list) {
   const cands = Array.isArray(pending.candidates) ? pending.candidates : [];
   const seen = new Set(cands.map((c) => c.key || c.id));
   let queued = 0;
+  const pairOf = (r) => (r.models || []).map((m) => String(m && m.name || '').toLowerCase()).filter(Boolean).sort().join(',');
   for (const rec of list) {
     const key = String(rec.key || rec.id || '');
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    // Un candidato vale si tiene ganador, o al menos dos modelos (lo completas a mano)
-    if (!rec.winner && (rec.models || []).length < 2) continue;
+    const isBadName = (s) => !s || (APR && ((APR.isOpaqueId && APR.isOpaqueId(s)) || (APR.isPlaceholderName && APR.isPlaceholderName(s))));
+    const realModels = (rec.models || []).filter((m) => m && !isBadName(m.name));
+    const winner = isBadName(rec.winner) ? '' : rec.winner;
+    const loser = isBadName(rec.loser) ? '' : rec.loser;
+    // Un candidato vale si tiene ganador real, o al menos dos modelos con nombre real
+    if (!winner && realModels.length < 2) continue;
+
+    const pk = realModels.map((m) => String(m.name).toLowerCase()).sort().join(',');
+    // No añadir un DOM incompleto si ya existe un candidato resuelto para la misma URL o pareja
+    if (!winner && rec.unresolved && cands.some((c) => !c.unresolved && ((rec.url && c.url === rec.url) || (pk && pairOf(c) === pk)))) {
+      continue;
+    }
+    // Si llega uno resuelto, quitar posibles duplicados DOM incompletos previos de esa misma URL/pareja
+    if (winner || !rec.unresolved) {
+      for (let i = cands.length - 1; i >= 0; i--) {
+        if (cands[i].unresolved && ((rec.url && cands[i].url === rec.url) || (pk && pairOf(cands[i]) === pk))) {
+          cands.splice(i, 1);
+        }
+      }
+    }
     cands.push({
       id: rec.id || newId(),
       key,
       ts: Number(rec.ts) || Date.now(),
-      winner: rec.winner || '',
-      loser: rec.loser || '',
-      models: rec.models || [],
+      winner,
+      loser,
+      models: realModels,
       prompt: rec.prompt || '',
       url: rec.url || '',
       rawType: rec.rawType || '',
@@ -181,6 +200,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
         }
         await new Promise((r) => setTimeout(r, 800));
         for (const t of arena) {
+          browser.tabs.sendMessage(t.id, { type: 'apr:requestHarvest' }).catch(() => {});
           browser.tabs.sendMessage(t.id, { type: 'apr:scanPageHtml' }).catch(() => {});
         }
         await new Promise((r) => setTimeout(r, 2000));
