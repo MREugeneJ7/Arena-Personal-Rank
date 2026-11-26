@@ -120,6 +120,7 @@
   }
 
   let lastVoteAction = null;
+  const voteActionsByPath = new Map();
 
   function parseVoteActionBody(bodyStr, url) {
     if (typeof bodyStr !== 'string' || bodyStr.length < 15) return null;
@@ -154,7 +155,11 @@
         const url = typeof req === 'string' ? req : (req && req.url) || '';
         const body = init && typeof init.body === 'string' ? init.body : '';
         action = parseVoteActionBody(body, url);
-        if (action) lastVoteAction = action;
+        if (action) {
+          lastVoteAction = action;
+          voteActionsByPath.set(location.pathname, action);
+          if (action.convId) voteActionsByPath.set('/c/' + action.convId, action);
+        }
       } catch (e) { /* noop */ }
 
       const p = origFetch.apply(this, args);
@@ -167,7 +172,7 @@
             if (/json|text\/x-component|text\/plain/.test(ct)) {
               res.clone().text().then((t) => harvestText(t, String(res.url || url))).catch(() => {});
             }
-            if (action && action.side !== 'bad') {
+            if (action) {
               [250, 900, 2000, 4000].forEach((d) => setTimeout(() => domScan({ action }), d));
             }
           } catch (e) { /* noop */ }
@@ -365,9 +370,10 @@
       if (names.length < 2) return;
       const [aName, bName] = names;
       const prompt = extractDomPrompt();
-      const act = opts.action || (lastVoteAction && Date.now() - lastVoteAction.ts < 30000 ? lastVoteAction : null);
+      const act = opts.action
+        || voteActionsByPath.get(location.pathname)
+        || (lastVoteAction && Date.now() - lastVoteAction.ts < 30000 ? lastVoteAction : null);
       const side = (act ? act.side : '') || names.domSide || '';
-      if (side === 'bad' && !opts.harvest) return;
 
       // Si ya tenemos un voto resuelto (ej. por HTML/red) para esta URL/modelos, no crear un duplicado DOM incompleto
       const pairKey = [norm(aName), norm(bName)].sort().join(',');
