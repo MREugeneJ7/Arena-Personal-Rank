@@ -4,6 +4,28 @@ Todas las versiones notables de Arena Personal Rank. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y versionado
 [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] — 2026-11-26
+
+### Corregido
+- **Modo código (webdev) no detectaba votos**: en ese modo los botones no llevan
+  `data-perf-target="vote"` y solo se identifican por su etiqueta (`aria-label="A es mejor"`,
+  «B es mejor», «Ambos son buenos/malos»). El observador ahora acepta ambos formatos.
+- Los nombres en modo código están **enmascarados** («Opción A/B») hasta después de votar. Nuevo
+  `APRParse.isPlaceholderName()`: un voto cuyo ganador sea un placeholder **no se guarda**.
+- La resolución del voto ya no se pierde si el cambio de vista tarda: el clic se persiste en
+  `apr.pendingVote` (10 min) y se resuelve en cuanto aparecen los nombres reales, aunque la
+  ventana en vivo de 15 s haya expirado.
+
+### Añadido
+- El parser propaga la posición de cada modelo (`position: 'a'|'b'`), lo que permite resolver el
+  lado elegido sin ambigüedad.
+- El sniffer reparsea el HTML varias veces tras el clic (300 ms, 1,2 s, 3 s, 6 s) para pillar el
+  momento en que Arena revela los modelos.
+- Evento `apr-replay-feedback`: al cargar una pestaña con un voto pendiente, se reintenta el
+  emparejamiento con lo que haya en memoria.
+- 3 tests nuevos con fixtures reales de modo código: botones sin `data-perf-target`, revelado
+  posterior y nombres placeholder.
+
 ## [1.2.0] — 2026-11-20
 
 ### Añadido

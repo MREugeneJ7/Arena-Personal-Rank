@@ -32,6 +32,51 @@
   let windowOpenUntil = 0;
   let expected = null; // { side: 'a'|'b'|'tie', ts }
 
+  /* ---- "pending": voto pulsado que aún no sabemos a qué modelos corresponde ----
+   * En modo código los nombres están enmascarados hasta después de votar, así que
+   * el clic y el nombre pueden estar separados por un cambio de vista (varios
+   * segundos o incluso una navegación). Lo guardamos en storage.local para que
+   * sobreviva a la navegación y lo resuelva quien llegue primero.
+   */
+  const PENDING_KEY = 'apr.pendingVote';
+  const PENDING_TTL = 10 * 60 * 1000; // 10 min
+  let pendingVote = null;
+  let saveTimer = null;
+
+  async function loadPending() {
+    try {
+      const r = await browser.storage.local.get(PENDING_KEY);
+      const p = r[PENDING_KEY];
+      if (p && Date.now() - (p.ts || 0) < PENDING_TTL) pendingVote = p;
+    } catch (e) { /* noop */ }
+  }
+
+  function savePending() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        if (pendingVote) browser.storage.local.set({ [PENDING_KEY]: pendingVote });
+        else browser.storage.local.remove(PENDING_KEY);
+      } catch (e) { /* noop */ }
+    }, 80);
+  }
+
+  function setPending(side, label) {
+    pendingVote = {
+      side,
+      label: label || '',
+      ts: Date.now(),
+      convId: conversationId(),
+      url: location.href
+    };
+    savePending();
+  }
+
+  function clearPending() {
+    pendingVote = null;
+    savePending();
+  }
+
   const lower = (s) => String(s || '').toLowerCase();
 
   /* ---------- 1. reconocer un botón de voto ---------- */
@@ -41,14 +86,19 @@
     const btn = el.closest('button, [role="button"], a');
     if (!btn) return null;
 
-    const isVoteButton =
-      btn.matches('[data-perf-target="vote"]') ||
-      btn.querySelector('[data-perf-target="vote"]') ||
-      /vote|votar|voto/i.test(btn.getAttribute('data-perf-target') || '');
-    if (!isVoteButton) return null;
-
     const label = (btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '');
     const t = lower(label);
+
+    // Modo chat: los botones llevan data-perf-target="vote".
+    // Modo código (webdev): NO lo llevan; solo se distinguen por su etiqueta
+    // (aria-label="A es mejor" / "B es mejor" / "Ambos son...").
+    const hasPerfTarget =
+      btn.matches('[data-perf-target="vote"]') ||
+      !!btn.querySelector('[data-perf-target="vote"]') ||
+      /vote|votar|voto/i.test(btn.getAttribute('data-perf-target') || '');
+
+    const isVoteLabel = /\b(a|b) es mejor\b|\b(a|b) is better\b|ambos son (buenos|malos)\b|both (are )?(good|bad)\b|\bes un empate\b|\bit'?s a tie\b/.test(t);
+    if (!hasPerfTarget && !isVoteLabel) return null;
 
     if (/\bempate\b|\btie\b|ambos son buenos|both (are )?(good|great)|both same/.test(t)) {
       return { side: 'tie', label: 'empate' };
@@ -119,6 +169,44 @@
     }
   }
 
+  /** Convierte {models:[A,B], winner, loser} + lado elegido -> voto explícito. */
+  const isPlaceholder = (name) => {
+    const P = window.APRParse;
+    return P && P.isPlaceholderName ? P.isPlaceholderName(name) : false;
+  };
+
+  function resolveBySide(side, vote) {
+    const raw = (vote.models || []).filter((m) => m && m.name);
+    const models = raw.filter((m) => !isPlaceholder(m.name));
+    if (models.length < 2) {
+      // Placeholders: no resolvemos todavía, pero dejamos rastro para depurar
+      try {
+        window.dispatchEvent(new CustomEvent('apr-debug', {
+          detail: JSON.stringify({ step: 'resolveBySide', side, raw: raw.map((m) => m.name), why: 'placeholders' })
+        }));
+      } catch (e) { /* noop */ }
+      return null;
+    }
+    const winnerName = lower(vote.winner);
+    // Si el feedback ya dice qué modelo ganó y ese modelo está en la lista,
+    // ese es el bueno: es el más fiable de todos.
+    if (winnerName) {
+      const match = models.find((m) => lower(m.name) === winnerName);
+      if (match) {
+        const other = models.find((m) => m !== match);
+        return { ...vote, winner: match.name, loser: other ? other.name : '' };
+      }
+    }
+    // Orden por posición de participante si viene en los modelos
+    const byPos = (pos) => models.find((m) => lower(m.position || m.side || '') === pos);
+    const a = byPos('a') || models[0];
+    const b = byPos('b') || models[1];
+    if (side === 'a') return { ...vote, winner: a.name, loser: b.name };
+    if (side === 'b') return { ...vote, winner: b.name, loser: a.name };
+    if (side === 'tie') return { ...vote, winner: '', loser: '' };
+    return null;
+  }
+
   /* ---------- 4. anunciar el voto en vivo ---------- */
 
   function announce(payload) {
@@ -129,6 +217,9 @@
 
   function openWindow(sideInfo, resolved) {
     expected = sideInfo;
+    if (sideInfo && sideInfo.side && sideInfo.side !== 'unknown') {
+      setPending(sideInfo.side, sideInfo.label);
+    }
     windowOpenUntil = Date.now() + WINDOW_MS;
     announce({
       phase: 'intent',
@@ -143,34 +234,104 @@
     });
   }
 
-  /** ¿este feedback corresponde al clic reciente? */
-  function matchesExpected(vote) {
-    if (!expected) return false;
-    const side = expected.side;
-    if (side === 'bad') return false; // "ambos malos" no puntúa
-    const winner = lower(vote.winner);
-    if (!winner) return side === 'tie' || side === 'unknown';
-    if (side === 'a' || side === 'b') {
-      // Si conocemos el nombre resuelto del lado, comprobamos que coincida
-      if (expected.resolvedWinner) return winner === lower(expected.resolvedWinner) || winner.length > 0;
-      return true;
+  /** Convierte {models, winner, loser} + lado elegido -> voto explícito.
+   *  Rechaza placeholders («Opción A», «Response B») y nombres inventados:
+   *  es mejor no guardar nada que guardar un voto con nombre falso. */
+  function resolveBySide(side, vote) {
+    const raw = (vote.models || []).filter((m) => m && m.name);
+    const models = raw.filter((m) => !isPlaceholder(m.name));
+    if (models.length < 2) return null;
+
+    const winnerName = lower(vote.winner);
+    if (winnerName) {
+      const match = models.find((m) => lower(m.name) === winnerName);
+      if (match) {
+        const other = models.find((m) => m !== match);
+        return { ...vote, winner: match.name, loser: other ? other.name : '' };
+      }
     }
-    return true;
+    if (side === 'tie') return { ...vote, winner: '', loser: '' };
+
+    // Orden por posición de participante si viene en los modelos
+    const byPos = (pos) => models.find((m) => lower(m.position || m.side || '') === pos);
+    const a = byPos('a') || models[0];
+    const b = byPos('b') || models[1];
+    if (side === 'a') return { ...vote, winner: a.name, loser: b.name };
+    if (side === 'b') return { ...vote, winner: b.name, loser: a.name };
+    if (side === 'unknown') {
+      // No sabemos el lado: el nombre del ganador ya revelado desempata
+      if (winnerName) {
+        const match = models.find((m) => lower(m.name) === winnerName);
+        if (match) {
+          const other = models.find((m) => m !== match);
+          return { ...vote, winner: match.name, loser: other ? other.name : '' };
+        }
+      }
+      return null;
+    }
+    return null;
   }
 
-  // El sniffer emite los feedbacks en el documento (mundo MAIN)
+  /* ---------- 4. anunciar el voto en vivo ---------- */
+
+  function announce(payload) {
+    try {
+      document.dispatchEvent(new CustomEvent(VOTE_EVENT, { detail: JSON.stringify(payload) }));
+    } catch (e) { /* noop */ }
+  }
+
+  function openWindow(sideInfo, resolved) {
+    expected = sideInfo;
+    if (sideInfo && sideInfo.side && sideInfo.side !== 'unknown') {
+      setPending(sideInfo.side, sideInfo.label);
+    }
+    windowOpenUntil = Date.now() + WINDOW_MS;
+    announce({
+      phase: 'intent',
+      side: sideInfo ? sideInfo.side : 'unknown',
+      label: sideInfo ? sideInfo.label : '',
+      winner: resolved && resolved.winner ? resolved.winner : '',
+      loser: resolved && resolved.loser ? resolved.loser : '',
+      models: (resolved && resolved.models) || [],
+      convId: conversationId(),
+      url: location.href,
+      ts: Date.now()
+    });
+  }
+
+  /** Un solo camino para todos los votos: ventana en vivo o pending persistido. */
   const onFeedback = (ev) => {
     let vote = null;
     try { vote = JSON.parse(ev.detail); } catch (e) { return; }
-    const live = Date.now() <= windowOpenUntil && matchesExpected(vote);
-    announce({
-      phase: 'feedback',
-      live,
-      vote,
-      side: expected ? expected.side : null,
-      ts: Date.now()
-    });
+
+    const side = (expected && expected.side) || (pendingVote && pendingVote.side) || null;
+    const withinWindow = Date.now() <= windowOpenUntil;
+    const hasPending = !!pendingVote;
+
+    // «Ambos son malos» no puntúa
+    if (side === 'bad') return;
+
+    // ¿Hay un clic de voto al que asociar este feedback?
+    if (side && (withinWindow || hasPending)) {
+      const resolved = resolveBySide(side, vote);
+      if (!resolved) return; // placeholders o nombres incompletos: seguimos esperando
+      clearPending();
+      expected = null;
+      announce({
+        phase: 'feedback',
+        live: true,
+        vote: resolved,
+        side,
+        resolvedLate: !withinWindow && hasPending,
+        ts: Date.now()
+      });
+      return;
+    }
+
+    // Sin clic asociado: nunca se guarda como voto en vivo (es historial).
+    announce({ phase: 'feedback', live: false, vote, side: side || null, ts: Date.now() });
   };
+
   document.addEventListener('apr-live-feedback', onFeedback);
   window.addEventListener('apr-live-feedback', onFeedback);
 
@@ -200,6 +361,17 @@
       }
     });
   }, true);
+
+  /* ---------- 6. arranque: resolver pendientes al cargar ---------- */
+
+  loadPending().then(() => {
+    if (!pendingVote) return;
+    // Pedimos al sniffer que reemita sus feedbacks en memoria; si alguno encaja
+    // con el lado pendiente, onFeedback lo resolverá y lo guardará.
+    try {
+      window.dispatchEvent(new Event('apr-replay-feedback'));
+    } catch (e) { /* noop */ }
+  });
 
   // Teclado: algunos flujos votan con atajos (1/2/3)
   document.addEventListener('keydown', (ev) => {

@@ -30,6 +30,9 @@
     let ms = 15000;
     try { ms = Number(ev.detail) || ms; } catch (e) { /* noop */ }
     liveUntil = Date.now() + ms;
+    // Tras votar, la web revela los modelos: reparseamos el HTML varias veces
+    // para pillar el nombre real (y de paso emitir el feedback en vivo).
+    [300, 1200, 3000, 6000].forEach((d) => setTimeout(() => scanPageHtml(true), d));
   });
   const isLive = () => !onlyLive || Date.now() <= liveUntil;
 
@@ -164,6 +167,8 @@
       html = document.documentElement.outerHTML || '';
     } catch (e) { return 0; }
     // Evita reparsear el mismo documento (salvo que se pida a propósito).
+    // Tras votar, Arena revela los modelos en el HTML: eso cambia su longitud,
+    // así que el re-escaneo lo detecta. Con `force` se reparsea siempre.
     if (!force && html.length === lastHtmlLen && Date.now() - lastHtmlAt < 8000) return 0;
     lastHtmlLen = html.length;
     lastHtmlAt = Date.now();
@@ -215,6 +220,15 @@
   }
 
   /* ---------- eventos ---------- */
+
+  window.addEventListener('apr-replay-feedback', () => {
+    // El observador tiene un voto pendiente y necesita emparejarlo con nombres.
+    records.filter((r) => r.winner || r.unresolved).forEach((r) => {
+      try {
+        document.dispatchEvent(new CustomEvent('apr-live-feedback', { detail: JSON.stringify(r) }));
+      } catch (e) { /* noop */ }
+    });
+  });
 
   window.addEventListener('apr-config', (ev) => {
     try {

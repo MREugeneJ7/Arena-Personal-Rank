@@ -113,20 +113,31 @@ se capturara como «voto nuevo», el registro automático sería ruido.
 
 Por eso el modo automático funciona así:
 
-1. `vote-observer.js` escucha el clic en los botones reales de votación
-   (`button[data-perf-target="vote"]`, con etiquetas «A es mejor», «B es mejor», «Ambos son buenos»,
-   «Ambos son malos»).
-2. Al detectarlo, abre una **ventana de 15 segundos** y avisa al sniffer (`apr-live-intent`).
+1. `vote-observer.js` escucha el clic en los botones de votación. **Los botones no son iguales en todos
+   los modos**:
+   - **modo chat**: `button[data-perf-target="vote"]`;
+   - **modo código (webdev)**: sin `data-perf-target`; solo se distinguen por la etiqueta
+     (`aria-label="A es mejor"`, «B es mejor», «Ambos son buenos», «Ambos son malos»).
+2. Al detectarlo, abre una **ventana de 15 segundos** y avisa al sniffer (`apr-live-intent`), que además
+   reparsea el HTML a los 300 ms, 1,2 s, 3 s y 6 s por si Arena revela los modelos justo después.
 3. Solo lo que llega dentro de esa ventana se guarda y se notifica como voto recién emitido.
 4. Lo que aparece fuera de la ventana (historial al cargar, votos viejos de la conversación) va al
    **modo espía** como candidato, nunca al registro automático.
 
-Para saber *qué* modelo ganó, el observador resuelve el lado A/B por tres vías, en este orden: los
-atributos del DOM (`data-participant-position`), la URL de la conversación (consultando el último turno al
-parser) y, si hace falta, el propio feedback que llega después (que incluye `modelAId`/`modelBId`).
+### Nombres enmascarados y votos que tardan en resolverse
 
-Si prefieres el comportamiento antiguo (guardar todo lo que se detecte), desactiva
-**«Solo capturar votos emitidos en el momento»** en Ajustes.
+En **modo código** Arena oculta los modelos: el panel muestra «Opción A» / «Opción B» y
+`revealedModels` llega vacío. Los nombres reales aparecen después, a veces tras cambiar de vista.
+
+- El clic se guarda como **voto pendiente** en `apr.pendingVote` (10 minutos, sobrevive a recargas y
+  navegación).
+- En cuanto aparece un feedback con nombres reales, se resuelve el lado elegido (`position: 'a'|'b'`) y se
+  guarda el voto, **aunque la ventana de 15 s ya haya expirado**.
+- `APRParse.isPlaceholderName()` detecta «Opción A/B», «Response A/B», «Model A/B», `model_a`… Un voto
+  cuyo ganador sea un placeholder **no se guarda**: es mejor no registrar nada que registrar basura.
+
+Si prefieres el comportamiento antiguo (guardar todo lo que se detecte, incluso nombres enmascarados),
+desactiva **«Solo capturar votos emitidos en el momento»** en Ajustes.
 
 ## 6. Modo espía: tres vías (y sus límites)
 
@@ -227,7 +238,8 @@ afectados y unifica el nombre.
 arena-personal-rank/
 ├── manifest.json          MV3 (Firefox 128+)
 ├── background.js          service worker: inyección, insignia, única puerta de escritura
-├── sniffer.js             mundo MAIN: hooks de fetch/XHR + observer DOM (solo lectura)
+├── sniffer.js             mundo MAIN: hooks de fetch/XHR + HTML/RSC + observer DOM (solo lectura)
+├── vote-observer.js       mundo ISOLATED: detecta el clic de voto (chat y código) y resuelve el lado
 ├── content.js             puente hacia la extensión + tarjeta flotante (shadow DOM)
 ├── popup.html/js          top-3 y registro manual de votos
 ├── panel.html/js          panel completo (ranking, notas, espía, datos)
@@ -290,7 +302,7 @@ Repositorio: <https://github.com/MREugeneJ7/Arena-Personal-Rank>
 
 | Script | Qué hace |
 |---|---|
-| `npm test` | 27 pruebas: parser, Elo, almacenamiento, sniffer, modo en vivo, tarjeta, vistas y flujo HTML |
+| `npm test` | 29 pruebas: parser, Elo, almacenamiento, sniffer, modo en vivo, tarjeta, vistas y flujo HTML |
 | `npm run lint` | `web-ext lint` (0 errores) |
 | `npm run package` | ZIP limpio en `dist/` (sin tests, tools, amo, .github ni package.json) |
 | `npm run amo:check` | Auditoría de los 24 requisitos de AMO, incluido el contenido real del ZIP |

@@ -139,11 +139,17 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || !msg.type) return;
 
   switch (msg.type) {
-    case 'apr:capture':
-      return addVotes([msg.payload]).then((r) => {
+    case 'apr:capture': {
+      const p = msg.payload || {};
+      if (APR && APR.isPlaceholderName && (APR.isPlaceholderName(p.winner) || APR.isPlaceholderName(p.loser))) {
+        // Nombres enmascarados (Opción A/B): no se guarda basura.
+        return Promise.resolve({ ok: false, reason: 'placeholder' });
+      }
+      return addVotes([p]).then((r) => {
         updateBadge();
         return { ok: true, ...r };
       });
+    }
 
     case 'apr:harvest':
       return enqueueRecords(msg.payload).then((r) => ({ ok: true, ...r }));

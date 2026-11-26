@@ -17,8 +17,10 @@ arena.ai. It has no server component of any kind.
      it parses the RSC payload already embedded in the page's own HTML. It does not alter requests,
      does not inject UI, and never initiates a request.
    - vote-observer.js (world: "ISOLATED"): listens for clicks on the site's own vote buttons
-     (button[data-perf-target="vote"]) to tell apart a vote being cast right now from old votes that
-     are re-rendered when a past conversation is opened. It does not prevent, modify or synthesise
+     (identified by data-perf-target="vote" or by their visible label "A is better"/"B is better")
+     to tell apart a vote being cast right now from old votes that are re-rendered when a past
+     conversation is opened. A pending click is kept in local storage for at most 10 minutes so the
+     vote can be matched once the site reveals the model names. It does not prevent, modify or synthesise
      any event: the click proceeds normally and is only observed.
    - content.js (world: "ISOLATED"): forwards what the sniffer found to the extension and renders one
      optional floating card inside a closed shadow root (draggable, closable, can be disabled in the
