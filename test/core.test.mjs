@@ -162,23 +162,24 @@ test('participants ignora duplicados por mayúsculas', () => {
   assert.equal(p.length, 2);
 });
 
-test('buildPrefixGroups agrupa por 1ª letra y subdivide en 1 clic', () => {
-  const names = ['gpt-5', 'gpt-6', 'gemini-3', 'claude-4'];
+test('buildPrefixGroups colapsa al prefijo común más largo y subdivide en 1 clic', () => {
+  const names = ['gpt-5', 'gpt-6', 'gemini-3', 'claude-opus-4', 'claude-sonnet-4'];
   const g1 = E.buildPrefixGroups(names, []);
   assert.equal(g1.groupOf('gpt-5'), 'g* (3)');
   assert.equal(g1.groupOf('gemini-3'), 'g* (3)');
-  assert.equal(g1.groupOf('claude-4'), 'claude-4');
+  assert.equal(g1.groupOf('claude-opus-4'), 'claude-* (2)');
+  assert.equal(g1.groupOf('claude-sonnet-4'), 'claude-* (2)');
   assert.equal(g1.canSplit('g* (3)'), true);
-  assert.equal(g1.canSplit('claude-4'), false);
+  assert.equal(g1.canSplit('claude-* (2)'), true);
 
-  // 1 clic en 'g' separa gpt-* de gemini-3
+  // 1 clic en 'g' separa gpt-* (colapsado a 'gpt-') de gemini-3
   const g2 = E.buildPrefixGroups(names, ['g']);
-  assert.equal(g2.groupOf('gpt-5'), 'gp* (2)');
-  assert.equal(g2.groupOf('gpt-6'), 'gp* (2)');
+  assert.equal(g2.groupOf('gpt-5'), 'gpt-* (2)');
+  assert.equal(g2.groupOf('gpt-6'), 'gpt-* (2)');
   assert.equal(g2.groupOf('gemini-3'), 'gemini-3');
 
-  // 1 clic en 'gp' salta al prefijo común 'gpt-' y separa gpt-5 y gpt-6
-  const g3 = E.buildPrefixGroups(names, ['g', 'gp']);
+  // 1 clic en 'gpt-' separa gpt-5 y gpt-6
+  const g3 = E.buildPrefixGroups(names, ['g', 'gpt-']);
   assert.equal(g3.groupOf('gpt-5'), 'gpt-5');
   assert.equal(g3.groupOf('gpt-6'), 'gpt-6');
 });
@@ -192,6 +193,6 @@ test('compressVotes calcula Elo comprimido ignorando duelos internos del mismo g
   ];
   const elo = E.computeElo(E.compressVotes(votes, g.groupOf), { kFactor: 24 });
   assert.equal(elo.matches.length, 1);
-  assert.equal(elo.models[0].name, 'g* (2)');
+  assert.equal(elo.models[0].name, 'gpt-* (2)');
   assert.ok(elo.models[0].rating > 1000);
 });
