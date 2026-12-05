@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Arena Personal Rank",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Captura tus votos en Arena.ai y te construye tu propio leaderboard personal (Elo, win rate, head-to-head) con notas de por qué y para qué tarea elegiste.",
   "browser_specific_settings": {
     "gecko": {

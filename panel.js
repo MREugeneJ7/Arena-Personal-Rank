@@ -1,6 +1,6 @@
 /* Arena Personal Rank — panel lateral */
 import { getVotes, getSettings, getPending, setPending, addVotes, patchVote, deleteVote, replaceAll, wipe, newId } from './lib/storage.js';
-import { computeElo, summary, headToHead, matrix, ratingTimeline, breakdowns, taskLabel, reasonLabel } from './lib/stats.js';
+import { computeElo, summary, headToHead, matrix, ratingTimeline, breakdowns, taskLabel, reasonLabel, participants, buildPrefixGroups, compressVotes } from './lib/stats.js';
 import { esc, fmtDate, fmtDay, pct, download, toCSV, rankRow, optionsHTML, APPS, send, safeUrl, copyText, readFileText } from './lib/front.js';
 import './lib/parse.js';
 
@@ -13,7 +13,8 @@ const state = {
   filters: { task: '', reason: '', q: '' },
   noteFilters: { task: '', q: '', sort: 'recent' },
   selected: null,
-  tab: 'ranking'
+  tab: 'ranking',
+  compress: { enabled: false, expanded: new Set(), grouping: null }
 };
 
 const PALETTE = ['#7c5cff', '#22d3a6', '#f0b429', '#f2555a', '#38bdf8', '#e879f9'];
@@ -28,9 +29,23 @@ async function load() {
   renderAll();
 }
 
+function activeVotes() {
+  const filtered = filteredVotes();
+  if (!state.compress.enabled || !state.compress.grouping) return filtered;
+  return compressVotes(filtered, state.compress.grouping.groupOf);
+}
+
 function recompute() {
   const filtered = filteredVotes();
-  state.elo = computeElo(filtered, { kFactor: state.settings.kFactor });
+  if (state.compress.enabled) {
+    const allNames = [];
+    filtered.forEach((v) => participants(v).forEach((p) => allNames.push(p.name)));
+    state.compress.grouping = buildPrefixGroups(allNames, [...state.compress.expanded]);
+    state.elo = computeElo(compressVotes(filtered, state.compress.grouping.groupOf), { kFactor: state.settings.kFactor });
+  } else {
+    state.compress.grouping = null;
+    state.elo = computeElo(filtered, { kFactor: state.settings.kFactor });
+  }
 }
 
 function filteredVotes() {
@@ -106,13 +121,37 @@ function renderRanking() {
     </div>`;
     return;
   }
-  const rows = (list, offset = 0) => list.map((m, i) => rankRow(m, i + offset, { activeKey: state.selected })).join('');
+  const grouping = state.compress.enabled ? state.compress.grouping : null;
+  const rows = (list, offset = 0) => list.map((m, i) => {
+    let html = rankRow(m, i + offset, { activeKey: state.selected });
+    if (grouping && grouping.canSplit(m.name)) {
+      const p = grouping.prefixOf(m.name);
+      const members = grouping.membersOf(m.name);
+      html = html.replace(
+        `<span class="el mono">`,
+        `<button class="btn sm ghost" data-split="${esc(p)}" title="Subdividir: ${esc(members.join(', '))}" style="padding:1px 6px;font-size:10.5px;margin-right:4px">+ Subdividir</button><span class="el mono">`
+      );
+    }
+    return html;
+  }).join('');
   box.innerHTML = `
     ${qualified.length ? rows(qualified) : ''}
     ${rest.length ? `
       <div class="hr"></div>
       <div class="note" style="padding:4px 8px">Aún con pocos votos (no entran al podio hasta ${min}):</div>
       ${rows(rest, qualified.length)}` : ''}`;
+
+  box.querySelectorAll('[data-split]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.compress.expanded.add(btn.dataset.split);
+      recompute();
+      renderKpis();
+      renderRanking();
+      renderSpark();
+      renderDetail();
+    });
+  });
 
   box.querySelectorAll('.rank-row').forEach((el) => {
     el.addEventListener('click', () => {
@@ -163,10 +202,13 @@ function renderDetail() {
     box.innerHTML = '<div class="empty">Elige un modelo en la clasificación.</div>';
     return;
   }
-  const votes = filteredVotes().filter((v) => {
+  const votes = activeVotes().filter((v) => {
     const names = [v.winner, v.loser, ...(v.models || []).map((x) => x.name)].map((x) => String(x || '').toLowerCase());
     return names.includes(m.key);
   });
+  const groupMembers = state.compress.enabled && state.compress.grouping
+    ? state.compress.grouping.membersOf(m.name)
+    : [];
   const bd = breakdowns(votes);
   const myReasons = new Map();
   votes.forEach((v) => {
@@ -179,6 +221,7 @@ function renderDetail() {
   box.innerHTML = `
     <div class="row"><h2 title="${esc(m.name)}">${esc(m.name)}</h2><span class="sp"></span>
       <span class="pill ok mono">${Math.round(m.rating)} Elo</span></div>
+    ${groupMembers.length > 1 ? `<div class="note" style="margin-top:4px">Grupo: ${esc(groupMembers.join(', '))}</div>` : ''}
     <div class="grid g3" style="margin-top:10px">
       <div class="kpi"><div class="v">${m.wins}</div><div class="k">Ganados</div></div>
       <div class="kpi"><div class="v">${m.losses}</div><div class="k">Perdidos</div></div>
@@ -516,6 +559,26 @@ function wire() {
   $('#fTask').addEventListener('change', (e) => { state.filters.task = e.target.value; recompute(); renderKpis(); renderRanking(); renderSpark(); renderDetail(); });
   $('#fReason').addEventListener('change', (e) => { state.filters.reason = e.target.value; recompute(); renderKpis(); renderRanking(); renderSpark(); renderDetail(); });
   $('#fSearch').addEventListener('input', (e) => { state.filters.q = e.target.value; recompute(); renderRanking(); renderKpis(); renderSpark(); renderDetail(); });
+  $('#btnCompress').addEventListener('click', () => {
+    state.compress.enabled = !state.compress.enabled;
+    $('#btnCompress').classList.toggle('primary', state.compress.enabled);
+    $('#btnCompressReset').classList.toggle('hidden', !state.compress.enabled);
+    state.selected = null;
+    recompute();
+    renderKpis();
+    renderRanking();
+    renderSpark();
+    renderDetail();
+  });
+  $('#btnCompressReset').addEventListener('click', () => {
+    state.compress.expanded.clear();
+    state.selected = null;
+    recompute();
+    renderKpis();
+    renderRanking();
+    renderSpark();
+    renderDetail();
+  });
 
   // filtros notas
   $('#nTask').innerHTML = `<option value="">Todas las tareas</option>` + optionsHTML(APPS.TASK_TYPES, '');
