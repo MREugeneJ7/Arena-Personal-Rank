@@ -20,6 +20,7 @@
  *    como candidato para el modo espía.
  */
 (() => {
+  if (!globalThis.browser && globalThis.chrome) globalThis.browser = globalThis.chrome;
   if (window.__aprVoteObserver) return;
   window.__aprVoteObserver = true;
 

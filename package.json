@@ -12,6 +12,7 @@
     "test": "node --test test/",
     "demo": "node tools/build-demo.mjs",
     "package": "node tools/package.mjs",
+    "package:chrome": "node tools/package-chrome.mjs",
     "release": "node tools/release.mjs",
     "amo:check": "node tools/amo-checklist.mjs",
     "lint": "web-ext lint --source-dir . --ignore-files test/** tools/** amo/** dist/** node_modules/** .github/**",

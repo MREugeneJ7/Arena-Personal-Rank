@@ -4,6 +4,7 @@
  * opcional (arrastrable, con X para cerrarla) y un aviso tras capturar un voto.
  */
 (() => {
+  if (!globalThis.browser && globalThis.chrome) globalThis.browser = globalThis.chrome;
   if (window.__aprContent) return;
   window.__aprContent = true;
 
